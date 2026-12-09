@@ -97,6 +97,7 @@ a{color:var(--ref)}
 label.tg.off{opacity:.45}
 .shotbtn{position:absolute;right:8px;top:6px;z-index:2;display:inline-flex;align-items:center;gap:5px;background:var(--q);color:#0c0a1c;font-weight:800;border-radius:9px;padding:3px 11px;font-size:13px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.4)}
 .shotbtn svg{width:15px;height:15px}
+.glook{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}.glhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.glhead .glbl{margin-right:auto}.btn.sm{min-height:36px;padding:4px 10px;font-size:13px}
 .calmsg{margin:6px 0;padding:6px 10px;border-radius:10px;font-size:14px;background:color-mix(in srgb,var(--ok) 12%,transparent);border-left:3px solid var(--ok)}
 .calmsg.ng{background:color-mix(in srgb,var(--gold) 12%,transparent);border-color:var(--gold)}
 .calmore{margin:6px 0}
@@ -163,6 +164,12 @@ footer{color:var(--dim);font-size:13px;line-height:1.6}
         <label class="tg"><input type="checkbox" id="oAW">AW ワープ無視</label>
         <label class="tg"><input type="checkbox" id="oKara">からくり出現</label>
         <label class="tg"><input type="checkbox" id="oDecel">ヒットで減速</label>
+      </div>
+      <div class="glook">
+        <div class="glhead"><span class="glbl">ガイドの見た目</span><button class="btn sm" id="gLook">目印を見やすく</button><button class="btn sm" id="gStd">標準に戻す</button></div>
+        <div class="rl"><span>線の太さ</span><input type="range" id="gw" min="0.25" max="1.5" step="0.05"><output id="gwv"></output></div>
+        <div class="rl"><span>線の濃さ</span><input type="range" id="ga" min="0.15" max="1" step="0.05"><output id="gav"></output></div>
+        <div class="row"><label class="tg"><input type="checkbox" id="oNum">反射の番号の丸</label></div>
       </div>
       <div class="row">
         <div class="seg" role="group" aria-label="モード"><button id="mAim">ルート確認</button><button id="mEdit">盤面を編集</button></div>
@@ -593,7 +600,7 @@ if(typeof module!=='undefined')module.exports={QUESTS,mapObj,simulate,analyze,MA
 const $=s=>document.querySelector(s);
 const LS='seibo3.v1.';
 const store={get(k,d){try{const v=localStorage.getItem(LS+k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(LS+k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem(LS+k);}catch(e){}}};
-const DEF={A:1.125,br:.048,es:1,jit:1,len:9,irr:true,decel:true,v:3,guide:'b',nb:6};
+const DEF={A:1.125,br:.048,es:1,jit:1,len:9,irr:true,decel:true,v:3,guide:'b',nb:6,gw:1,ga:1,gnum:true};
 // 盤面の絵のうち、上の壁より上（ボスHPゲージの帯）と下の壁より下の幅。実機スクショで 0.119W と 0.0102W。ゲームと同じ見た目の比率にするため描く
 const MT=.119,MB=.0102;
 const S=Object.assign({},DEF,store.get('settings',{}));
@@ -666,6 +673,7 @@ function renderControls(){
   const gb=S.guide!=='d';$('#gB').setAttribute('aria-pressed',gb);$('#gD').setAttribute('aria-pressed',!gb);
   $('#nb').value=S.nb;$('#nbv').textContent=S.nb+'反射';$('#nbRow').hidden=!gb;$('#lenRow').hidden=gb;
   $('#oDecel').disabled=gb;$('#oDecel').closest('label').classList.toggle('off',gb);$('#oDecel').closest('label').title=gb?'「移動距離」のガイドの時だけ使います':'';
+  $('#gw').value=S.gw;$('#gwv').textContent=Math.round(S.gw*100)+'%';$('#ga').value=S.ga;$('#gav').textContent=Math.round(S.ga*100)+'%';$('#oNum').checked=S.gnum;
   $('#oIrr').checked=S.irr;$('#oAB').checked=opt.ab;$('#oAW').checked=opt.aw;$('#oKara').checked=opt.kara;$('#oDecel').checked=S.decel;
   $('#mAim').setAttribute('aria-pressed',mode==='aim');$('#mEdit').setAttribute('aria-pressed',mode==='edit');
   document.body.classList.toggle('editing',mode==='edit');
@@ -757,18 +765,20 @@ function draw(){
   for(const o of W.objs) if(o.k==='enemy') drawEnemy(o,u);
   if(ana&&S.irr){ctx.lineWidth=1.4*u;ctx.strokeStyle='rgba(255,255,255,.13)';for(const rr of ana.runs)if(rr.on!==Infinity)poly(cutPath(rr.pts,rr.on+.45));}
   if(res){
-    for(const c of res.clones){ctx.setLineDash([6*u,5*u]);ctx.strokeStyle=getC('--gold');ctx.lineWidth=2.5*u;ctx.beginPath();ctx.moveTo(X(c.x0),Y(c.y0));ctx.lineTo(X(c.x1),Y(c.y1));ctx.stroke();ctx.setLineDash([]);}
+    const gw=S.gw;ctx.save();ctx.globalAlpha=S.ga;
+    for(const c of res.clones){ctx.setLineDash([6*u,5*u]);ctx.strokeStyle=getC('--gold');ctx.lineWidth=2.5*gw*u;ctx.beginPath();ctx.moveTo(X(c.x0),Y(c.y0));ctx.lineTo(X(c.x1),Y(c.y1));ctx.stroke();ctx.setLineDash([]);}
     const p=res.pts;
-    if(res.stub){const sp=res.stub,c=sp[sp.length-1].t==='p'?'#ff78d6':'#5ee3ff';ctx.strokeStyle=c;ctx.lineWidth=2.5*u;ctx.setLineDash([5*u,4*u]);poly(sp);ctx.setLineDash([]);
+    if(res.stub){const sp=res.stub,c=sp[sp.length-1].t==='p'?'#ff78d6':'#5ee3ff';ctx.strokeStyle=c;ctx.lineWidth=2.5*gw*u;ctx.setLineDash([5*u,4*u]);poly(sp);ctx.setLineDash([]);
       const a=sp[sp.length-2],b=sp[sp.length-1],an=Math.atan2(b.y-a.y,b.x-a.x),hx=X(b.x),hy=Y(b.y);ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(hx+Math.cos(an)*7*u,hy+Math.sin(an)*7*u);ctx.lineTo(hx+Math.cos(an+2.5)*7*u,hy+Math.sin(an+2.5)*7*u);ctx.lineTo(hx+Math.cos(an-2.5)*7*u,hy+Math.sin(an-2.5)*7*u);ctx.closePath();ctx.fill();}
     for(let pass=0;pass<2;pass++)for(let i=1;i<p.length;i++){
-      const c=p[i].t==='r'?'#5ee3ff':'#ff78d6';ctx.strokeStyle=pass?c:c+'44';ctx.lineWidth=(pass?3:9)*u;ctx.lineCap='round';
+      const c=p[i].t==='r'?'#5ee3ff':'#ff78d6';ctx.strokeStyle=pass?c:c+'44';ctx.lineWidth=(pass?3:9)*gw*u;ctx.lineCap='round';
       ctx.beginPath();ctx.moveTo(X(p[i-1].x),Y(p[i-1].y));ctx.lineTo(X(p[i].x),Y(p[i].y));ctx.stroke();}
     const fmap=new Map();if(ana)for(const b of ana.bounce)fmap.set(b.b,b.f);
     ctx.font=`800 ${10*u}px "M PLUS Rounded 1c",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
-    for(const q of p)if(q.b&&q.b<=60){const f=fmap.get(q.b);ctx.fillStyle=f==null?'#fff':f<.1?'#4cf0a0':f<.3?'#ffcf4a':'#ff5d6c';ctx.beginPath();ctx.arc(X(q.x),Y(q.y),7*u,0,7);ctx.fill();ctx.fillStyle='#0c0a1c';ctx.fillText(q.b,X(q.x),Y(q.y)+.5*u);}
+    if(S.gnum)for(const q of p)if(q.b&&q.b<=60){const f=fmap.get(q.b);ctx.fillStyle=f==null?'#fff':f<.1?'#4cf0a0':f<.3?'#ffcf4a':'#ff5d6c';ctx.beginPath();ctx.arc(X(q.x),Y(q.y),7*u,0,7);ctx.fill();ctx.fillStyle='#0c0a1c';ctx.fillText(q.b,X(q.x),Y(q.y)+.5*u);}
     if(ana)for(const r of ana.risky)if(r.jump>=.08||(r.flags||[]).length){ctx.strokeStyle='#ff5d6c';ctx.lineWidth=2.5*u;ctx.beginPath();ctx.arc(X(r.x),Y(r.y),14*u,0,7);ctx.stroke();ctx.fillStyle='#ff5d6c';ctx.font=`800 ${12*u}px sans-serif`;ctx.fillText('!',X(r.x)+15*u,Y(r.y)-13*u);}
     if(!res.stub){const e=p[p.length-1];ctx.strokeStyle='#fff';ctx.lineWidth=2*u;ctx.setLineDash([3*u,3*u]);ctx.beginPath();ctx.arc(X(e.x),Y(e.y),S.br*PX,0,7);ctx.stroke();ctx.setLineDash([]);}
+    ctx.restore();
   }
   W.chars.forEach((c,i)=>drawChar(c,i,u));
   if(drag&&drag.kind==='aim'&&drag.moved){ctx.strokeStyle='rgba(255,207,74,.8)';ctx.lineWidth=2*u;ctx.beginPath();ctx.moveTo(X(drag.x0),Y(drag.y0));ctx.lineTo(X(drag.x),Y(drag.y));ctx.stroke();}
@@ -889,6 +899,7 @@ document.addEventListener('click',ev=>{
   else if(id==='eWkC'){const o=W.objs.find(o=>o.id===sel);if(o){pushUndo();o.wk=[];after();}}
   else if(id==='readChars'){if(img)applyCharDetect(img);else{const m=$('#charMsg');m.className='calmsg ng';m.textContent='先にスクショを選んでください。';m.hidden=false;}}
   else if(id==='shotClear'){img=null;shot=null;lastPanel=null;$('#calMsg').hidden=true;$('#charMsg').hidden=true;$('#shot').value='';draw();}
+  else if(id==='gLook'||id==='gStd'){Object.assign(S,id==='gLook'?{gw:.4,ga:.5,gnum:false}:{gw:1,ga:1,gnum:true});store.set('settings',S);renderControls();draw();}
   else if(id==='preAuto'){if(img)applyAutoCal(img);else{cal={...cal,t:14.1,b:66,l:0,r:100};saveCal();}}
   else if(id==='calUp'||id==='calDown'){const d=id==='calUp'?.1:-.1;cal={...cal,t:+(cal.t+d).toFixed(2),b:+(cal.b+d).toFixed(2)};saveCal();}
   else if(id==='preCrop'){cal={...cal,t:img?Math.max(0,100-100*S.A*img.naturalWidth/img.naturalHeight):10,b:100,l:0,r:100};saveCal();}
@@ -907,6 +918,7 @@ document.addEventListener('input',ev=>{
   const o=W.objs.find(o=>o.id===sel);
   if(id==='len'){S.len=v;$('#lenv').textContent='×'+v.toFixed(1);}
   else if(id==='nb'){S.nb=Math.round(v);$('#nbv').textContent=S.nb+'反射';}
+  else if(id==='gw'||id==='ga'){S[id]=v;$('#'+id+'v').textContent=Math.round(v*100)+'%';store.set('settings',S);draw();return;}
   else if(id==='sA'){S.A=v;document.documentElement.style.setProperty('--A',v+MT+MB);requestAnimationFrame(size);}
   else if(id==='sBr')S.br=v;else if(id==='sEs')S.es=v;else if(id==='sJ')S.jit=v;
   else if(id==='eName'&&o){o.n=t.value;draw();saveStage();return;}
@@ -920,6 +932,7 @@ document.addEventListener('input',ev=>{
 document.addEventListener('change',ev=>{
   const t=ev.target,id=t.id,o=W.objs.find(o=>o.id===sel);
   if(id==='oIrr'){S.irr=t.checked;store.set('settings',S);}
+  else if(id==='oNum'){S.gnum=t.checked;store.set('settings',S);draw();return;}
   else if(id==='oDecel'){S.decel=t.checked;store.set('settings',S);}
   else if(id==='oAB'||id==='oAW'||id==='oKara'){opt[{oAB:'ab',oAW:'aw',oKara:'kara'}[id]]=t.checked;store.set('q.'+Q.id,opt);}
   else if(id==='eG'&&o){pushUndo();o.g=t.checked;saveStage();}
