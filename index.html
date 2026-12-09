@@ -98,6 +98,7 @@ label.tg.off{opacity:.45}
 .shotbtn{position:absolute;right:8px;top:6px;z-index:2;display:inline-flex;align-items:center;gap:5px;background:var(--q);color:#0c0a1c;font-weight:800;border-radius:9px;padding:3px 11px;font-size:13px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.4)}
 .shotbtn svg{width:15px;height:15px}
 .glook{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}.glhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.glhead .glbl{margin-right:auto}.btn.sm{min-height:36px;padding:4px 10px;font-size:13px}
+.verline{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--dim)}.verline b{color:var(--gold)}
 .calmsg{margin:6px 0;padding:6px 10px;border-radius:10px;font-size:14px;background:color-mix(in srgb,var(--ok) 12%,transparent);border-left:3px solid var(--ok)}
 .calmsg.ng{background:color-mix(in srgb,var(--gold) 12%,transparent);border-color:var(--gold)}
 .calmore{margin:6px 0}
@@ -113,7 +114,7 @@ footer{color:var(--dim);font-size:13px;line-height:1.6}
 <header>
   <div class="top">
     <h1>星墓ガイド<small>破界の星墓 第3期</small></h1>
-    <span class="badge">非公式・推定データ</span>
+    <span class="badge">非公式・推定データ ・ <span class="ver">v9</span></span>
   </div>
   <nav class="qtabs" id="qtabs" aria-label="クエスト"></nav>
   <nav class="stabs" id="stabs" aria-label="ステージ"></nav>
@@ -222,6 +223,7 @@ footer{color:var(--dim);font-size:13px;line-height:1.6}
       <p style="margin:0 0 6px"><b>この道具の限界</b>：ブロック・パネル・地雷・減速床の位置は、2人の配信者の攻略動画（1080p）と実機スクショからテンプレート照合で測り、動画どうしで突き合わせました（ずれは盤面の横幅の 0.5% 程度）。敵の位置は同じ動画から目盛りで読んだ値（ずれ 1% 程度）、敵の大きさは見た目からの推定です。ボスや雑魚は動くので、実戦ではスクショ重ねか編集モードで合わせてください。スクショから読むキャラの位置は「1st〜4th」の文字から求めます（ずれは盤面の横幅の 0.3% 程度）。文字が敵やエフェクトに隠れていると読めないので、その時はドラッグで合わせてください。イレバン予測は「本当の判定のわずかなズレ」を何十通りも試して、軌道が割れる場所を出しています。公式の数値ではありません。</p>
       <p style="margin:0 0 6px">参考動画：わらしー氏の各マップ解説（<a href="https://www.youtube.com/watch?v=U0SIjS6TNJs">エリュシオン</a>・<a href="https://www.youtube.com/watch?v=6fFujCU7Itw">カリ・ユガ</a>・<a href="https://www.youtube.com/watch?v=3rq7JzvhhTA">ディエス・イレ</a>・<a href="https://www.youtube.com/watch?v=oorKd0iysCY">アガルタ</a>・<a href="https://www.youtube.com/watch?v=JWI5HLoUnPM">ドーヴァーオーズ</a>）、ちょこ氏の初見攻略（<a href="https://www.youtube.com/watch?v=uK1C6LM9VW8">エリュシオン</a>・<a href="https://www.youtube.com/watch?v=dVNbfe6Zulw">カリ・ユガ</a>・<a href="https://www.youtube.com/watch?v=ZYS5VadQEYM">ディエス・イレ</a>・<a href="https://www.youtube.com/watch?v=3m6jz5JKU8Q">アガルタ</a>・<a href="https://www.youtube.com/watch?v=cOpZSgBkj3c">ドーヴァーオーズ</a>）。</p>
       <p style="margin:0">参考：GameWith 攻略記事（<a href="https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/590376">エリュシオン</a>・<a href="https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/590377">カリ・ユガ</a>・<a href="https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/590378">ディエス・イレ</a>・<a href="https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/590379">アガルタ</a>・<a href="https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/590380">ドーヴァーオーズ</a>）、<a href="https://www.monster-strike.com/news/20261126_1.html">公式のお知らせ</a>。モンスターストライクは株式会社MIXIの商標です。このページは個人の非公式ツールです。</p>
+      <p class="verline">バージョン <b class="ver">v9</b>（<span class="verdate">2026-12-09</span> 更新）。新しい版が出ると、開き直した時に自動で入れ替わります。</p>
     </footer>
   </div>
 </main>
