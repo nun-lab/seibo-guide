@@ -129,10 +129,11 @@ footer{color:var(--dim);font-size:13px;line-height:1.6}
   <div class="side">
     <section class="card" aria-label="スクショ重ね">
       <h2>自分のスクショに重ねる</h2>
-      <p class="dim" style="margin:0 0 6px">バトル画面のスクショ（画面全体のままでOK）を読み込むと、盤面の下の金色のHPパネルを見つけて、壁の位置を自動で合わせます。画像はこの端末から外に出ません。</p>
+      <p class="dim" style="margin:0 0 6px">バトル画面のスクショ（画面全体のままでOK）を読み込むと、盤面の下の金色のHPパネルを見つけて、壁の位置を自動で合わせます。キャラの上の「1st〜4th」の文字から 4 体の位置を、HPパネルで飛び出している顔から手番を読み取ります。画像はこの端末から外に出ません。</p>
       <div class="row"><label class="btn filebtn">スクショを選ぶ<input type="file" id="shot" accept="image/*"></label><button class="btn" id="shotClear">外す</button></div>
       <p class="calmsg" id="calMsg" hidden></p>
-      <div class="row"><button class="btn" id="preAuto">自動で合わせる</button><button class="btn" id="calUp">枠ごと ▲</button><button class="btn" id="calDown">枠ごと ▼</button></div>
+      <p class="calmsg" id="charMsg" hidden></p>
+      <div class="row"><button class="btn" id="preAuto">自動で合わせる</button><button class="btn" id="readChars">キャラを読み直す</button><button class="btn" id="calUp">枠ごと ▲</button><button class="btn" id="calDown">枠ごと ▼</button></div>
       <details class="calmore"><summary>手で細かく合わせる</summary>
       <p class="dim" style="margin:4px 0">盤面の枠の外は見えないので、スクショの壁ぎわ（ダメージウォールや壁に接したキャラ）が枠の端にくるように合わせます。</p>
       <div class="row"><button class="btn" id="preCrop">盤面だけの画像用</button><button class="btn" id="fitA">縦横比を枠に合わせる</button></div>
@@ -205,13 +206,13 @@ footer{color:var(--dim);font-size:13px;line-height:1.6}
         <div class="rl"><span>自キャラ判定</span><input type="range" id="sBr" min="0.03" max="0.07" step="0.0005"><output id="sBrv"></output></div>
         <div class="rl"><span>敵の判定倍率</span><input type="range" id="sEs" min="0.8" max="1.2" step="0.01"><output id="sEsv"></output></div>
         <div class="rl"><span>ブレの強さ</span><input type="range" id="sJ" min="0.5" max="2.5" step="0.1"><output id="sJv"></output></div>
-        <p class="dim">縦横比 1.125（8:9）と自キャラ判定 0.0455（盤面の横幅＝1）は、実機のバトル画面スクショ（ダメージウォールの帯・壁ぎわのキャラ・HPパネルの位置）から求めた推定値です。敵の判定は円として扱い、弱点は本体から少し出っ張った小さな円として計算します。</p>
+        <p class="dim">縦横比 1.125（8:9）は実機スクショとブロックの並び（縦 9 マス）から、自キャラ判定 0.048（盤面の横幅＝1）は攻略動画でキャラが壁に跳ね返る瞬間の位置から求めた値です（誤差 ±0.0015 程度）。敵の判定は円として扱い、弱点は本体から少し出っ張った小さな円として計算します。</p>
         <button class="btn" id="resetAll">全ステージの編集と設定を消す</button>
       </details>
     </section>
 
     <footer class="card">
-      <p style="margin:0 0 6px"><b>この道具の限界</b>：ブロック・パネル・地雷・減速床の位置は、2人の配信者の攻略動画（1080p）と実機スクショからテンプレート照合で測り、動画どうしで突き合わせました（ずれは盤面の横幅の 0.5% 程度）。敵の位置は同じ動画から目盛りで読んだ値（ずれ 1% 程度）、敵の大きさは見た目からの推定です。ボスや雑魚は動くので、実戦ではスクショ重ねか編集モードで合わせてください。イレバン予測は「本当の判定のわずかなズレ」を何十通りも試して、軌道が割れる場所を出しています。公式の数値ではありません。</p>
+      <p style="margin:0 0 6px"><b>この道具の限界</b>：ブロック・パネル・地雷・減速床の位置は、2人の配信者の攻略動画（1080p）と実機スクショからテンプレート照合で測り、動画どうしで突き合わせました（ずれは盤面の横幅の 0.5% 程度）。敵の位置は同じ動画から目盛りで読んだ値（ずれ 1% 程度）、敵の大きさは見た目からの推定です。ボスや雑魚は動くので、実戦ではスクショ重ねか編集モードで合わせてください。スクショから読むキャラの位置は「1st〜4th」の文字から求めます（ずれは盤面の横幅の 0.3% 程度）。文字が敵やエフェクトに隠れていると読めないので、その時はドラッグで合わせてください。イレバン予測は「本当の判定のわずかなズレ」を何十通りも試して、軌道が割れる場所を出しています。公式の数値ではありません。</p>
       <p style="margin:0 0 6px">参考動画：わらしー氏の各マップ解説（<a href="https://www.youtube.com/watch?v=U0SIjS6TNJs">エリュシオン</a>・<a href="https://www.youtube.com/watch?v=6fFujCU7Itw">カリ・ユガ</a>・<a href="https://www.youtube.com/watch?v=3rq7JzvhhTA">ディエス・イレ</a>・<a href="https://www.youtube.com/watch?v=oorKd0iysCY">アガルタ</a>・<a href="https://www.youtube.com/watch?v=JWI5HLoUnPM">ドーヴァーオーズ</a>）、ちょこ氏の初見攻略（<a href="https://www.youtube.com/watch?v=uK1C6LM9VW8">エリュシオン</a>・<a href="https://www.youtube.com/watch?v=dVNbfe6Zulw">カリ・ユガ</a>・<a href="https://www.youtube.com/watch?v=ZYS5VadQEYM">ディエス・イレ</a>・<a href="https://www.youtube.com/watch?v=3m6jz5JKU8Q">アガルタ</a>・<a href="https://www.youtube.com/watch?v=cOpZSgBkj3c">ドーヴァーオーズ</a>）。</p>
       <p style="margin:0">参考：GameWith 攻略記事（<a href="https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/590376">エリュシオン</a>・<a href="https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/590377">カリ・ユガ</a>・<a href="https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/590378">ディエス・イレ</a>・<a href="https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/590379">アガルタ</a>・<a href="https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/590380">ドーヴァーオーズ</a>）、<a href="https://www.monster-strike.com/news/20261126_1.html">公式のお知らせ</a>。モンスターストライクは株式会社MIXIの商標です。このページは個人の非公式ツールです。</p>
     </footer>
@@ -592,7 +593,7 @@ if(typeof module!=='undefined')module.exports={QUESTS,mapObj,simulate,analyze,MA
 const $=s=>document.querySelector(s);
 const LS='seibo3.v1.';
 const store={get(k,d){try{const v=localStorage.getItem(LS+k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(LS+k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem(LS+k);}catch(e){}}};
-const DEF={A:1.125,br:.0455,es:1,jit:1,len:9,irr:true,decel:true,v:2,guide:'b',nb:6};
+const DEF={A:1.125,br:.048,es:1,jit:1,len:9,irr:true,decel:true,v:3,guide:'b',nb:6};
 // 盤面の絵のうち、上の壁より上（ボスHPゲージの帯）と下の壁より下の幅。実機スクショで 0.119W と 0.0102W。ゲームと同じ見た目の比率にするため描く
 const MT=.119,MB=.0102;
 const S=Object.assign({},DEF,store.get('settings',{}));
@@ -606,6 +607,8 @@ if(!(S.v>=2)){
     localStorage.setItem(k,JSON.stringify(st));}}catch(e){}
   S.v=2;store.set('settings',S);
 }
+// v3：自キャラ判定を 0.0455 → 0.048（攻略動画でキャラが壁に跳ね返る瞬間から測り直し）。自分で変えた値はそのまま
+if(!(S.v>=3)){if(Math.abs(S.br-.0455)<1e-6)S.br=DEF.br;S.v=3;store.set('settings',S);}
 function defChars(objs){
   const out=[],top=S.A-S.br-.012;
   const free=(x,y)=>{for(const o of objs){if(o.k==='enemy'&&!o.g&&Math.hypot(x-o.x,y-o.y)<o.r+S.br+.006)return false;if(o.k==='block'&&Math.abs(x-o.x)<o.w/2+S.br+.004&&Math.abs(y-o.y)<o.h/2+S.br+.004)return false;}
@@ -884,7 +887,8 @@ document.addEventListener('click',ev=>{
   else if(id==='del'){pushUndo();W.objs=W.objs.filter(o=>o.id!==sel);sel=null;after();}
   else if(id==='eWk'){const o=W.objs.find(o=>o.id===sel);if(o){pushUndo();o.wk.push({x:o.x,y:o.y-o.r,inner:false});after();}}
   else if(id==='eWkC'){const o=W.objs.find(o=>o.id===sel);if(o){pushUndo();o.wk=[];after();}}
-  else if(id==='shotClear'){img=null;shot=null;$('#calMsg').hidden=true;$('#shot').value='';draw();}
+  else if(id==='readChars'){if(img)applyCharDetect(img);else{const m=$('#charMsg');m.className='calmsg ng';m.textContent='先にスクショを選んでください。';m.hidden=false;}}
+  else if(id==='shotClear'){img=null;shot=null;lastPanel=null;$('#calMsg').hidden=true;$('#charMsg').hidden=true;$('#shot').value='';draw();}
   else if(id==='preAuto'){if(img)applyAutoCal(img);else{cal={...cal,t:14.1,b:66,l:0,r:100};saveCal();}}
   else if(id==='calUp'||id==='calDown'){const d=id==='calUp'?.1:-.1;cal={...cal,t:+(cal.t+d).toFixed(2),b:+(cal.b+d).toFixed(2)};saveCal();}
   else if(id==='preCrop'){cal={...cal,t:img?Math.max(0,100-100*S.A*img.naturalWidth/img.naturalHeight):10,b:100,l:0,r:100};saveCal();}
@@ -921,7 +925,7 @@ document.addEventListener('change',ev=>{
   else if(id==='eG'&&o){pushUndo();o.g=t.checked;saveStage();}
   else if(id==='eDg'&&o){pushUndo();o.dg=t.checked;saveStage();}
   else if(id==='bK'&&o){pushUndo();o.kara=t.checked;saveStage();}
-  else if(id==='shot'&&t.files[0]){const f=t.files[0],u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{img=im;applyAutoCal(im);};im.src=u;return;}
+  else if(id==='shot'&&t.files[0]){const f=t.files[0],u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{img=im;applyAutoCal(im);const cm=$('#charMsg');cm.className='calmsg';cm.textContent='1st〜4th の位置と手番を読み取っています…';cm.hidden=false;setTimeout(()=>applyCharDetect(im),30);};im.src=u;return;}
   else if(id==='len'||id==='nb'||/^s[A-Z]/.test(id)||/^c[TBLRO]$/.test(id)||id==='eR'||id==='bW'){recompute(true);return;}
   else return;
   recompute(true);
@@ -953,6 +957,7 @@ function findPanel(im){
 function applyAutoCal(im){
   const iw=im.naturalWidth,ih=im.naturalHeight,m=$('#calMsg');let p=null;
   try{p=findPanel(im);}catch(e){p=null;}
+  lastPanel=p;
   if(p){const Wp=(p.r-p.l)*iw,bot=p.top-.0102*Wp,top=bot-S.A*Wp;
     cal={...cal,l:+(p.l*100).toFixed(2),r:+(p.r*100).toFixed(2),t:+(top/ih*100).toFixed(2),b:+(bot/ih*100).toFixed(2)};
     m.className='calmsg';m.textContent='HPパネルを見つけて、壁の位置を自動で合わせました。ずれていたら「枠ごと ▲▼」で直せます。';}
@@ -961,6 +966,129 @@ function applyAutoCal(im){
   else{cal={...cal,l:0,r:100,t:14.1,b:66};
     m.className='calmsg ng';m.textContent='HPパネルが見つからなかったので、標準の位置に置きました。「手で細かく合わせる」で上下の壁を合わせてください。';}
   m.hidden=false;saveCal();
+}
+// 型：ラベルの平均画像（横 150 / 300 用）。各 [幅, 高さ, 明るさの型, 鮮やかさの型]（int8 を base64、-128＝型の外）
+const LBL_T={"1st@150":[13,8,"gICAgICAgICAgICAgICAgPiAgICAgIB/gICAgP2GgICAgIBK84CAgICAhm7N67VJrY9VgICAgIiAOKcSfwL0gICAgICMgG10l/4a8oCAgICAEICACeg8VvyAgICAgICAgICAgICAgIA=","gICAgICAgICAgICAgICAgCaAgICAgIDNgICAgBZ/gICAgIDwLoCAgICAVuEkLDbxRW3egICAgC6A4SIF0PwOgICAgIAFgL3QFe3g8oCAgICAx4CAxdbCucqAgICAgICAgICAgICAgIA="],"2nd@150":[16,8,"gICAgICAgGplZYCAgICAgICAYSUsgICAgICAgG2AgICAaYCAkD2AgICAgICAjYCAgICAgJNUjriRDIANgIGAgICAgMwBgIiA7er131GNgICAgPfoJHCOgAH/y/JAhoCAgHLv6eJmFIBDPTThBO6AgICAgICAgICAgICAgICAgIA=","gICAgICAgNPU1YCAgICAgICA1g4JgICAgICAgM2AgICAxoCAfP2AgICAgICAf4CAgICAgF3vYUpcDYAHgHCAgICAgBUIgEWAFRkPFt5CgICAgOsG5c0XgOv2CP7eI4CAgLHY4d/D0IDBw8ni1d2AgICAgICAgICAgICAgICAgIA="],"3rd@150":[15,8,"gICAgICAgICAgICAgICAgICAFiGAgICAgIB/gICAgICAgJY5eICAgICAmoCAgICAE66A/KKAaQKAjICAgICAgKke/taA5/eAloCAgICAUKAKCuiAsv4yj4CAgHpkGICAQD2APu4W9ICAgICAgICAgICAgICAgICA","gICAgICAgICAgICAgICAgICAMzGAgICAgIDlgICAgICAgH8P0YCAgICAdoCAgICAC0+AFU2A8A+AYYCAgICAgCf5CByABQyAK4CAgICAx/vq5+yA8fHgAoCAgMq/xYCAvsCAxNDM0oCAgICAgICAgICAgICAgICA"],"4th@150":[14,8,"gICAgICAgICAgICAgICAgIArSoCAe4AygICAgICAgJUZgGD0eZZrgICAgID90ZF1zZBMicaTIYCAgLpxj2ci6ICMgNQIgIBHqbSB9zLsdpGA6AuAgICAgB2AgAJ1CYA3RoCAgICAgICAgICAgICAgA==","gICAgICAgICAgICAgICAgIAB8YCAwYACgICAgICAgH03gNo24X/4gICAgID/SGzVL3YAcUtdCYCAgArrNdbmDYAtgBL6gIDA7PEL38nhu/GA2dqAgICAgLaAgLentYCsr4CAgICAgICAgICAgICAgA=="],"1st@300":[26,16,"gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgElRVoCAgICAgICAgICAgICAgICAgICASkeAnqNKgICAgICAgICAgIBUYICAgICAgE2AgJyIlkmAgICAgICAgICAUslTYICAgICAgIBLO5OWSYCASjg4Q1RbgFXKmBNbgICAgICAgIBRj5lKgDihoqCenf1d24yBkwJUgICAgICAgFeQjkuA7peAVBih5VYClIzmSYCAgICAgICAVpSQgIBSppjUSlVdgFCXkFWAgICAgICAgICAlpKAgExNyJOW41qAS5qXR4CAgICAgICAgICWloCAV1VdHZqJt1JNq5pNgICAgICAgICAW5iYgICAgFZo+omRQlixl0dcaYCAgICAgIBZoqlPgFMjraKekqRMU++UrlWAgICAgICAgGBQTYCAgIBNUVhPUoCAU1BQgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA=","gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgOfa1oCAgICAgICAgICAgICAgICAgICA2umAZ1jugICAgICAgICAgIDe2ICAgICAgM6AgFZ/c/mAgICAgICAgICA4S3u04CAgICAgIDZ/Wht+4CA7fz99evegOI7YCTngICAgICAgIDWUVz2gPI+R0dFPxHoIF57YA7TgICAgICAgMk+T/GADDyA+hAwEucOUWcy44CAgICAgICAxy49gIDXIjAg+fLfgOA3QOmAgICAgICAgICAHyuAgNDdECMoEOKA2B4m6oCAgICAgICAgIAQGYCAyNHa8hoiD9vaChTlgICAgICAgICAwf4EgICAgNTZ/hkM3NX8BeLKvICAgICAgIC+6OrNgMDN5Ojz+vbMyd7r6sOAgICAgICAgLjCx4CAgIDCwsHEwoCAvsHEgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA="],"2nd@300":[32,17,"gICAgICAgICAgICAgFNRUUqAQ0RAgICAgICAgICAgICAgICAgICAgICAgICATIBOTUtQUYCAgICAgICAgICAgICAgICAgFhOS4CAgICAgICAT1GAgIBNTYBRgICAgICAgICAgEtFgICAOYCAgICAgICAgICAgICAgFyAgEyAgICAgIBPgICln5icNYCAgICAgICAgICAgICAgJidOYCAgICAgFGAR0SAnYrwS0mAgIBKVFCAgICAgDOAjZqAgICAgICAXVCAgDOyiedcgIA0QICAK0qAgENGgKSDk4CAgICAgICAgICAOJWVO1GAi5qnmomYRIA8LYCAsYWPgICAgICAgICAgETQj+c6NaOCnzmAi41IQQaYgEMniZaAgICAgICAgIBIJ5OxQoBAo4UDgDqNjU1JlZU2gD2Jm0uAgICAgICAgEKcoz6AgEykiDuAPpCNWC6LrTSAOYevRoCAgICAgIBJtJ9BTz1TbaeJPoBCkY9gE4WrOIBAhZVOgICAgICAUICUgICjjoBvrIs/gE6KjGg/i42AIbmBkVSAgICAgF+AkYiLg4SGgHPyi1WAVoCaUkXNiY+W1ZWVQ4CAgICAWl5dWldZVVRXVlZaT4BGWltFgFNbW1FVWFqAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==","gICAgICAgICAgICAgNTY3d2A39/ggICAgICAgICAgICAgICAgICAgICAgICA1IDh39zd3YCAgICAgICAgICAgICAgICAgNfh34CAgICAgICA09SAgIDT1YDQgICAgICAgICAgNXtgICA+YCAgICAgICAgICAgICAgOGAgN6AgICAgIDPgIBnc3t1+YCAgICAgICAgICAgICAgHdy+YCAgICAgN2A6N+Ac3wz4tmAgIDc2NKAgICAgOuAf3OAgICAgICA0M6AgO5ZcjXrgIAH/YCAAtSAgNvngGJ9b4CAgICAgICAgICA6Vtb+OmAZ11LVmNX5oDm+4CAUm9lgICAgICAgICAgNYnSyDm60lhUveAWFHp5RBCgO0HWVKAgICAgICAgIDN8TYu5IDfOksUgO1GRezsOz7pgOdFQOCAgICAgICAgNofI+aAgNYpNe2A4S8y5fUzK+GA5DUo34CAgICAgIDPDBvz5d3U0hgi5IDTHR7d9iYf5YDkKSXYgICAgICAxYAPgIAIB4DUAwvbgMsKCdPeEheA6QYdFtOAgICAgLyA8gAEAf77gMrj88iAwoDxx8nv//z57QD5yYCAgICAubi4vL7Aw8XEwcLCwYDAv768gMHCw8G/v76AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=="],"3rd@300":[30,16,"gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIBGR0JIRoCAgICAgICAgICAgIBdU1aAgICAgICAgEuAgKiigDmAgICAgICAgICAgICAgIBGgICAgICAV4CAgICfk4BDgICAgICAgICAgICAnoCAgICAgICAWk2AgICAjoBGWFJQTERVXICAgEOAj4A4gICAgICAgICAQIChni6AQYChgLKATEZNgIClhoA0gICAgICAgIBRgKObgECAP5yLr/WAWyWmszz3i4CAgICAgICAgIBUSoCZl/xQTJeNK0NdVqKfLoCAkYCAgICAgICAgICAgEQFipJJVJSPRoCACZLLgIAykYCAgICAgICAgICAgE3+hYpGXpaSTIBNgIrkgIA7kIBGgICAgICAgIBTTPKRit1MUJiXQoCAB4qdLy6/gZ5KgICAgICAV4CAqavaMEaARrCbR4CAS6KJkpq6ipCAgICAgICAXFdTUVCAgICAgFBUgICAgE1JSE9TT0uAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA","gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID8BgsICYCAgICAgICAgICAgIDw/feAgICAgICAgPqAgHJ5gBOAgICAgICAgICAgICAgID8gICAgICA5oCAgIB7f4D/gICAgICAgICAgICAbYCAgICAgICA2+GAgICAdIDx4OTq9vPj2YCAgACAc4ATgICAgICAgICA7YBUWwqA8YBJgDmA7/DwgIBUa4AOgICAgICAgIDZgDdJgASA8j9TRyCA+AowLAouVYCAgICAgICAgIDQ3IAyOA7q8jJACfTj7yMq/4CAOYCAgICAgICAgICAgN8DLB/v7iIp7oCA8h0VgIDxIoCAgICAgICAgICAgNX3GhPq5A4U4IDNgA8FgIDrEYDogICAgICAgIDLzeD2/vLZ1vj71oCA3fv/6uX2BQDegICAgICA04CA3ODf1NCAyd7iy4CAy+fr6ejr8e6AgICAgICA2M/KycmAgICAgMbFgICAgMvMy8jLysyAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA"],"4th@300":[29,16,"gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgFZYV1uAgICAgICAgGliY2OAgICAgICAgICAgICASqemQYCAgIBgYFyAgKKAVoCAgICAgICAgICAgFHtlKRWgICAX1SAWluAmaVMgICAgICAgICAgICATqCQo/5agFNOoqdQaxGRmlhQYWZfgICAgICAgID9lKeekT5ZUbCOi5k4IY2XgKOSlwtfgICAgICASqCcTLGPgGBQyIyb8mSAjZG98qiJgFWAgICAgIASnBpfgJA8TU8sj4BOgICNokRM9IuAToCAgICAUaSvX1iujIBQYDWU2ICAMo+ARIARi4BSgICAgIAqlKDJnI+BishbOpX1VoBAkYCAgICMz4CAgICAVCvIxMXBloesGlhPkr9TY02RgFGAgI7igICAgICAgICATVgInlZYgEmrmIBkVpyAVIBUm/+AgICAgICAgICAgFNPT4CAgFVZU4BST1GAgFBQVYCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA=","gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgNDe49qAgICAgICAgNDd39SAgICAgICAgICAgICA5FVb/YCAgIDN0tGAgFOA8ICAgICAgICAgICAgNUlc3v8gICA0OOA6N+Abm7/gICAgICAgICAgICA21F4fzvsgNHpVl8E6x1wdv/45eDggICAgICAgIAITGhyYwDc3TFodlYHFGpygEhRUxfhgICAgICA1Sg7CE1SgNzcJFhfK+uAVV1CKk1XgOSAgICAgIDqHAvxgDv+3c7vMIDzgIA2Of7yFjiA4oCAgICA0AUQ7vAgK4Dgy+ESCYCA3RmA6oD1HIDcgICAgIDS+AD7AhQgEvPM2P/01YDWA4CAgIAE+oCAgICAys7h5ufs+QH72MTH6+jQxs3sgMiAgO3lgICAgICAgICAw8LN28O+gLvV1oC7wNeAvYC72M+AgICAgICAgICAgLm6vICAgLq6uIC2t7mAgLW1t4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA="]};
+/* ===== スクショから 1st〜4th の位置と手番を読み取る =====
+   キャラの上の「1st〜4th」は、白い縁どりの中が色つきの字（ソロは赤、マルチは人ごとの色）。色に頼らないよう、
+   明るさ min(R,G,B) と 鮮やかさ max−min の 2 つの濃淡を使い、実物のラベル約 80 個を重ねて平均した型と照合する
+   （型の字の部分だけで測る正規化相互相関）。盤面を横 150px で粗く探して候補を出し、横 300px で詰める。
+   ラベルは玉の中心の真上に描かれる（動画で壁に跳ね返る瞬間から測定：中心はラベルの LBL.DY 下）。
+   手番は、HPパネルの 4 つの顔のうち 1 つだけ上に飛び出している顔。 */
+const LBL={S1:150,S2:300,WC:.5,PAD:.06,THR:.6,CTHR:.3,DX:0,DY:.051};
+let lblCache=null,lastPanel=null;
+function lblTpls(){
+  if(lblCache)return lblCache;
+  const dec=s=>{const b=atob(s),a=new Int8Array(b.length);for(let i=0;i<b.length;i++)a[i]=(b.charCodeAt(i)<<24)>>24;return a;};
+  lblCache={};
+  for(const key in LBL_T){
+    const [w,h,bm,bc]=LBL_T[key],qm=dec(bm),qc=dec(bc),ix=[],iy=[],tm=[],tc=[];
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(qm[i]===-128)continue;ix.push(x);iy.push(y);tm.push(qm[i]/127);tc.push(qc[i]/127);}
+    const n=tm.length,cen=a=>{const mu=a.reduce((s,v)=>s+v,0)/n;return Float64Array.from(a,v=>v-mu);},TM=cen(tm),TC=cen(tc);
+    lblCache[key]={w,h,n,ix,iy,tm:TM,tc:TC,ttm:TM.reduce((s,v)=>s+v*v,0),ttc:TC.reduce((s,v)=>s+v*v,0),offW:-1,off:null};
+  }
+  return lblCache;
+}
+function lblOff(T,Wd){if(T.offW!==Wd){T.off=Int32Array.from(T.ix,(x,i)=>T.iy[i]*Wd+x);T.offW=Wd;}return T.off;}
+// 面積平均で縮小するための重み（出力 j は元の区間 [x0+j·f, x0+(j+1)·f)、はみ出しは端の画素）
+function areaIdx(srcN,x0,span,outN){
+  const f=span/outN,idx=[],wt=[],st=[0];
+  for(let j=0;j<outN;j++){const a=x0+j*f,b=a+f;for(let i=Math.floor(a);i<b;i++){const ov=Math.min(b,i+1)-Math.max(a,i);if(ov>0){idx.push(Math.min(Math.max(i,0),srcN-1));wt.push(ov/f);}}st.push(idx.length);}
+  return {idx,wt,st};
+}
+// 盤面の画素（上の壁の PAD 上〜下の壁）を横 S2 に縮め、明るさ m と鮮やかさ c にする
+function lblField(im,L,T,Wp,B){
+  const iw=im.naturalWidth,ih=im.naturalHeight,S2=LBL.S2,y0=T-LBL.PAD*Wp,H=Math.round((B-y0)/Wp*S2);
+  const rx0=Math.max(0,Math.floor(L)),ry0=Math.max(0,Math.floor(y0)),rx1=Math.min(iw,Math.ceil(L+Wp)),ry1=Math.min(ih,Math.ceil(B));
+  const rw=rx1-rx0,rh=ry1-ry0;if(rw<50||rh<50||H<50)return null;
+  const c=document.createElement('canvas');c.width=rw;c.height=rh;const g=c.getContext('2d',{willReadFrequently:true});
+  g.drawImage(im,rx0,ry0,rw,rh,0,0,rw,rh);const d=g.getImageData(0,0,rw,rh).data;
+  const ax=areaIdx(rw,L-rx0,Wp,S2),ay=areaIdx(rh,y0-ry0,H*Wp/S2,H),hp=new Float64Array(rh*S2*3);
+  for(let y=0;y<rh;y++){const ro=y*rw*4;for(let j=0;j<S2;j++){let r=0,gg=0,b=0;for(let k=ax.st[j];k<ax.st[j+1];k++){const o=ro+ax.idx[k]*4,w=ax.wt[k];r+=d[o]*w;gg+=d[o+1]*w;b+=d[o+2]*w;}const q=(y*S2+j)*3;hp[q]=r;hp[q+1]=gg;hp[q+2]=b;}}
+  const m=new Float64Array(H*S2),cc=new Float64Array(H*S2);
+  for(let i=0;i<H;i++){for(let j=0;j<S2;j++){let r=0,gg=0,b=0;for(let k=ay.st[i];k<ay.st[i+1];k++){const q=(ay.idx[k]*S2+j)*3,w=ay.wt[k];r+=hp[q]*w;gg+=hp[q+1]*w;b+=hp[q+2]*w;}
+    const mn=Math.min(r,gg,b),mx=Math.max(r,gg,b);m[i*S2+j]=mn;cc[i*S2+j]=mx-mn;}}
+  return {m,c:cc,W:S2,H};
+}
+// 型 T を左上 (x,y) に置いたときの一致度。strict=true は細かい段（どちらかの濃淡が平らなら 0）
+function lblScore(F,T,x,y,strict){
+  if(x<0||y<0||x+T.w>F.W||y+T.h>F.H)return -1;
+  const off=lblOff(T,F.W),n=T.n,base=y*F.W+x,m=F.m,c=F.c;let sm=0,smm=0,am=0,sc=0,scc=0,ac=0;
+  for(let i=0;i<n;i++){const o=base+off[i],a=m[o],b=c[o];sm+=a;smm+=a*a;am+=a*T.tm[i];sc+=b;scc+=b*b;ac+=b*T.tc[i];}
+  const vm=smm-sm*sm/n,vc=scc-sc*sc/n,lo=n*16;
+  if(strict&&(vm<lo||vc<lo))return 0;
+  return (vm<lo?0:(1-LBL.WC)*am/Math.sqrt(T.ttm*Math.max(vm,1e-3)))+(vc<lo?0:LBL.WC*ac/Math.sqrt(T.ttc*Math.max(vc,1e-3)));
+}
+const rndEven=v=>{const f=Math.floor(v),d=v-f;return d>.5?f+1:d<.5?f:(f%2===0?f:f+1);};
+// ラベルを探す。戻り値 [{i:0..3, fx, fy, s}]（fx, fy は盤面の横幅を 1 とした、左の壁・上の壁からの位置）
+function findLabels(im,L,T,Wp,B){
+  const F2=lblField(im,L,T,Wp,B);if(!F2)return [];
+  const W1=F2.W>>1,H1=F2.H>>1,F1={W:W1,H:H1,m:new Float64Array(W1*H1),c:new Float64Array(W1*H1)};
+  for(let y=0;y<H1;y++)for(let x=0;x<W1;x++){const a=2*y*F2.W+2*x,b=a+F2.W,o=y*W1+x;
+    F1.m[o]=(F2.m[a]+F2.m[a+1]+F2.m[b]+F2.m[b+1])/4;F1.c[o]=(F2.c[a]+F2.c[a+1]+F2.c[b]+F2.c[b+1])/4;}
+  const TP=lblTpls(),names=['1st','2nd','3rd','4th'],cands=[];
+  names.forEach((nm,li)=>{
+    const T1=TP[nm+'@'+LBL.S1],T2=TP[nm+'@'+LBL.S2],ow=W1-T1.w+1,oh=H1-T1.h+1;if(ow<3||oh<3)return;
+    const r=new Float64Array(ow*oh);
+    for(let y=0;y<oh;y++)for(let x=0;x<ow;x++)r[y*ow+x]=lblScore(F1,T1,x,y,false);
+    for(let y=0;y<oh;y++)for(let x=0;x<ow;x++){
+      const v=r[y*ow+x];if(!(v>LBL.CTHR))continue;let pk=true;
+      for(let dy=-1;dy<=1&&pk;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const yy=y+dy,xx=x+dx;if(yy<0||xx<0||yy>=oh||xx>=ow)continue;if(r[yy*ow+xx]>v){pk=false;break;}}
+      if(!pk)continue;
+      const bx=rndEven((2*x+T1.w)-T2.w/2),by=rndEven((2*y+T1.h)-T2.h/2),gd={};let best=-2,bdx=0,bdy=0;
+      for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const s=lblScore(F2,T2,bx+dx,by+dy,true);gd[dx+','+dy]=s;if(s>best){best=s;bdx=dx;bdy=dy;}}
+      if(best<LBL.THR*.8)continue;
+      const sub=(a,b,c)=>{const d=a-2*b+c;return Math.abs(d)<1e-9?0:Math.max(-.5,Math.min(.5,.5*(a-c)/d));};
+      const g=(dx,dy)=>{const s=gd[dx+','+dy];return s===undefined?best:s;};
+      const sx=Math.abs(bdx)<3?sub(g(bdx-1,bdy),best,g(bdx+1,bdy)):0,sy=Math.abs(bdy)<3?sub(g(bdx,bdy-1),best,g(bdx,bdy+1)):0;
+      cands.push({s:best,i:li,fx:(bx+bdx+sx+T2.w/2)/LBL.S2,fy:(by+bdy+sy+T2.h/2)/LBL.S2-LBL.PAD,tw:T2.w/LBL.S2,th:T2.h/LBL.S2});
+    }
+  });
+  cands.sort((a,b)=>b.s-a.s);
+  const got=[];
+  for(const q of cands){
+    if(q.s<LBL.THR)break;
+    if(got.some(g=>g.i===q.i))continue;
+    if(got.some(g=>Math.abs(q.fx-g.fx)<(q.tw+g.tw)*.25&&Math.abs(q.fy-g.fy)<(q.th+g.th)*.3))continue;
+    got.push(q);
+  }
+  return got.sort((a,b)=>a.i-b.i);
+}
+// 手番：HPパネルの顔 4 つのうち、1 つだけ上に飛び出している顔（助っ人の金枠の角は避けて測る）
+function findTurn(im,p){
+  if(!p)return -1;
+  const iw=im.naturalWidth,ih=im.naturalHeight,PW=(p.r-p.l)*iw,u=PW/1206,PL=p.l*iw;
+  const y0=Math.round(p.top+71*u),y1=Math.round(p.top+100*u)+1;if(y1>ih||PW<200)return -1;
+  const x0=Math.max(0,Math.floor(PL)),x1=Math.min(iw,Math.ceil(PL+PW)),c=document.createElement('canvas');c.width=x1-x0;c.height=y1-y0;
+  const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,x0,y0,x1-x0,y1-y0,0,0,x1-x0,y1-y0);const d=g.getImageData(0,0,x1-x0,y1-y0).data,cw=x1-x0;
+  const orange=o=>d[o]>190&&d[o+1]>100&&d[o+1]<215&&d[o+2]<90;
+  const cnt=[0,1,2,3].map(s=>{
+    const sx=PL+(18+s*230.5)*u,xa=Math.round(sx+.4*230.5*u)-x0,xb=Math.round(sx+.75*230.5*u)-x0;let n=0;
+    for(let dd=71;dd<=100;dd++){const yy=Math.round(p.top+dd*u)-y0;let no=0;for(let xx=xa;xx<xb;xx++)if(!orange((yy*cw+xx)*4))no++;if(no/(xb-xa)>.5)n++;}
+    return n;});
+  const o=[...cnt].sort((a,b)=>a-b);
+  return (o[3]-o[2]>=3&&o[3]-(o[1]+o[2])/2>=5)?cnt.indexOf(o[3]):-1;
+}
+// 読み取った位置をキャラに反映する
+function applyCharDetect(im,quiet){
+  const iw=im.naturalWidth,ih=im.naturalHeight,L=cal.l/100*iw,R=cal.r/100*iw,T=cal.t/100*ih,B=cal.b/100*ih,Wp=R-L;
+  let labs=[],turn=-1;
+  try{if(Wp>100&&B>T)labs=findLabels(im,L,T,Wp,B);}catch(e){labs=[];}
+  try{turn=findTurn(im,lastPanel);}catch(e){turn=-1;}
+  const nm=['1st','2nd','3rd','4th'],m=$('#charMsg');
+  if(!labs.length&&turn<0){if(!quiet){m.className='calmsg ng';m.textContent='1st〜4th の文字が見つからなかったので、キャラの位置はそのままです。キャラをドラッグして合わせてください。';m.hidden=false;}return false;}
+  pushUndo();
+  const ky=(B-T)/Wp/S.A;   // 盤面の縦の縮尺（自動合わせなら 1）
+  for(const q of labs){const c=W.chars[q.i];if(!c)continue;
+    c.x=clamp(q.fx+LBL.DX,S.br,1-S.br);c.y=clamp(q.fy/ky+LBL.DY,S.br,S.A-S.br);outOfBlocks(c);}
+  if(turn>=0)W.shooter=turn;
+  const found=labs.map(q=>nm[q.i]),miss=nm.filter(n=>!found.includes(n));
+  let t=found.length?`${found.join('・')} の位置を読み取りました（${found.length}/4）。`:'';
+  if(miss.length&&found.length)t+=`${miss.join('・')} は見つからなかったので前の位置のままです（ドラッグで直せます）。`;
+  if(!found.length)t+='キャラの文字は見つからなかったので位置はそのままです。';
+  t+=turn>=0?`手番は ${nm[turn]}（HPパネルで飛び出している顔）にしました。`:'手番は読み取れなかったので、下の 1st〜4th で選んでください。';
+  m.className=found.length===4&&turn>=0?'calmsg':'calmsg ng';m.textContent=t;m.hidden=false;
+  after();return true;
 }
 document.addEventListener('keydown',ev=>{
   if(ev.target.matches('input,textarea'))return;
