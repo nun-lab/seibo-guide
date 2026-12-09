@@ -91,6 +91,12 @@ body.editing .edit{display:block}
 .addrow{display:flex;flex-wrap:wrap;gap:6px}
 .addrow .btn{min-height:38px;padding:4px 10px;font-size:13.5px}
 a{color:var(--ref)}
+.calmsg{margin:6px 0;padding:6px 10px;border-radius:10px;font-size:14px;background:color-mix(in srgb,var(--ok) 12%,transparent);border-left:3px solid var(--ok)}
+.calmsg.ng{background:color-mix(in srgb,var(--gold) 12%,transparent);border-color:var(--gold)}
+.calmore{margin:6px 0}
+.filebtn{position:relative;display:inline-flex;align-items:center;background:var(--q);color:#0c0a1c;font-weight:800;border-color:var(--q)}
+.filebtn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.filebtn:focus-within{outline:2px solid var(--gold);outline-offset:2px}
 @media(max-width:480px){main{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}.card{padding:12px}label.tg{font-size:13.5px;padding:6px 9px}.seg button{padding:8px 11px}}
 footer{color:var(--dim);font-size:13px;line-height:1.6}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -168,13 +174,18 @@ footer{color:var(--dim);font-size:13px;line-height:1.6}
 
     <section class="card" aria-label="スクショ重ね">
       <h2>自分のスクショに重ねる</h2>
-      <p class="dim" style="margin:0 0 6px">バトル画面のスクショを読み込み、赤い枠を壁に合わせると実際の配置で軌道が見られます。画像はこの端末から外に出ません。</p>
-      <div class="row"><input type="file" id="shot" accept="image/*"><button class="btn" id="shotClear">外す</button></div>
-      <div class="row"><button class="btn" id="preFull">全画面スクショ用</button><button class="btn" id="preCrop">盤面だけの画像用</button><button class="btn" id="fitA">縦横比を枠に合わせる</button></div>
+      <p class="dim" style="margin:0 0 6px">バトル画面のスクショ（画面全体のままでOK）を読み込むと、盤面の下の金色のHPパネルを見つけて、壁の位置を自動で合わせます。画像はこの端末から外に出ません。</p>
+      <div class="row"><label class="btn filebtn">スクショを選ぶ<input type="file" id="shot" accept="image/*"></label><button class="btn" id="shotClear">外す</button></div>
+      <p class="calmsg" id="calMsg" hidden></p>
+      <div class="row"><button class="btn" id="preAuto">自動で合わせる</button><button class="btn" id="calUp">枠ごと ▲</button><button class="btn" id="calDown">枠ごと ▼</button></div>
+      <details class="calmore"><summary>手で細かく合わせる</summary>
+      <p class="dim" style="margin:4px 0">盤面の枠の外は見えないので、スクショの壁ぎわ（ダメージウォールや壁に接したキャラ）が枠の端にくるように合わせます。</p>
+      <div class="row"><button class="btn" id="preCrop">盤面だけの画像用</button><button class="btn" id="fitA">縦横比を枠に合わせる</button></div>
       <div class="rl"><span>上の壁</span><input type="range" id="cT" min="0" max="60" step="0.1"><output id="cTv"></output></div>
       <div class="rl"><span>下の壁</span><input type="range" id="cB" min="30" max="100" step="0.1"><output id="cBv"></output></div>
       <div class="rl"><span>左の壁</span><input type="range" id="cL" min="-5" max="20" step="0.1"><output id="cLv"></output></div>
       <div class="rl"><span>右の壁</span><input type="range" id="cR" min="80" max="105" step="0.1"><output id="cRv"></output></div>
+      </details>
       <div class="rl"><span>濃さ</span><input type="range" id="cO" min="0.2" max="1" step="0.05"><output id="cOv"></output></div>
     </section>
 
@@ -185,7 +196,7 @@ footer{color:var(--dim);font-size:13px;line-height:1.6}
         <div class="rl"><span>自キャラ判定</span><input type="range" id="sBr" min="0.03" max="0.07" step="0.0005"><output id="sBrv"></output></div>
         <div class="rl"><span>敵の判定倍率</span><input type="range" id="sEs" min="0.8" max="1.2" step="0.01"><output id="sEsv"></output></div>
         <div class="rl"><span>ブレの強さ</span><input type="range" id="sJ" min="0.5" max="2.5" step="0.1"><output id="sJv"></output></div>
-        <p class="dim">縦横比 1.146 と自キャラ判定 0.0455（盤面の横幅＝1）は攻略サイトのスクショと公開されている実測から求めた推定値です。敵の判定は円として扱い、弱点は本体から少し出っ張った小さな円として計算します。</p>
+        <p class="dim">縦横比 1.125（8:9）と自キャラ判定 0.0455（盤面の横幅＝1）は、実機のバトル画面スクショ（ダメージウォールの帯・壁ぎわのキャラ・HPパネルの位置）から求めた推定値です。敵の判定は円として扱い、弱点は本体から少し出っ張った小さな円として計算します。</p>
         <button class="btn" id="resetAll">全ステージの編集と設定を消す</button>
       </details>
     </section>
@@ -401,7 +412,9 @@ const QUESTS=[
 ];
 
 /* ---------- 物理（盤面の横幅＝1、上の壁 y=0、下の壁 y=A） ---------- */
-const MAP={x:x=>.025+.951*x,y:y=>.031+.951*y,r:r=>.951*r};
+// 縦は 1.146 の盤面で測った値を、実機スクショで求めた縦横比 1.125（8:9）に合わせて縮める（壁との位置関係を保つ）
+const AFIX=1.125/1.146;
+const MAP={x:x=>.025+.951*x,y:y=>(.031+.951*y)*AFIX,r:r=>.951*r};
 const ZR={panel:.058,sword:.055,mine:.026,photon:.02,base:.055,warp:.055,wc:.058,launcher:.058,cpanel:.05,slow:.06};
 const WR=.024, WRI=.03, VIS=.082;
 const WC_ATTR=['','水','火','光'];
@@ -612,8 +625,18 @@ if(typeof module!=='undefined')module.exports={QUESTS,mapObj,simulate,analyze,MA
 const $=s=>document.querySelector(s);
 const LS='seibo3.v1.';
 const store={get(k,d){try{const v=localStorage.getItem(LS+k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(LS+k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem(LS+k);}catch(e){}}};
-const DEF={A:1.146,br:.0455,es:1,jit:1,len:9,irr:true,decel:true};
+const DEF={A:1.125,br:.0455,es:1,jit:1,len:9,irr:true,decel:true,v:2};
 const S=Object.assign({},DEF,store.get('settings',{}));
+// v1（縦横比 1.146）で保存した設定・盤面を v2（1.125）へ。縦の位置だけ同じ割合で縮める
+if(!(S.v>=2)){
+  const f=1.125/1.146;if(Math.abs(S.A-1.146)<.0005)S.A=DEF.A;
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith(LS+'stage.'))continue;
+    const st=JSON.parse(localStorage.getItem(k));if(!st)continue;
+    for(const o of st.objs||[]){o.y*=f;for(const w of o.wk||[])w.y*=f;}
+    for(const c of st.chars||[])c.y*=f;
+    localStorage.setItem(k,JSON.stringify(st));}}catch(e){}
+  S.v=2;store.set('settings',S);
+}
 function defChars(objs){
   const out=[],top=S.A-S.br-.012;
   const free=(x,y)=>{for(const o of objs){if(o.k==='enemy'&&!o.g&&Math.hypot(x-o.x,y-o.y)<o.r+S.br+.006)return false;if(o.k==='block'&&Math.abs(x-o.x)<o.w/2+S.br+.004&&Math.abs(y-o.y)<o.h/2+S.br+.004)return false;}
@@ -873,8 +896,9 @@ document.addEventListener('click',ev=>{
   else if(id==='del'){pushUndo();W.objs=W.objs.filter(o=>o.id!==sel);sel=null;after();}
   else if(id==='eWk'){const o=W.objs.find(o=>o.id===sel);if(o){pushUndo();o.wk.push({x:o.x,y:o.y-o.r,inner:false});after();}}
   else if(id==='eWkC'){const o=W.objs.find(o=>o.id===sel);if(o){pushUndo();o.wk=[];after();}}
-  else if(id==='shotClear'){img=null;shot=null;draw();}
-  else if(id==='preFull'){cal={...cal,t:14.1,b:66,l:0,r:100};saveCal();}
+  else if(id==='shotClear'){img=null;shot=null;$('#calMsg').hidden=true;$('#shot').value='';draw();}
+  else if(id==='preAuto'){if(img)applyAutoCal(img);else{cal={...cal,t:14.1,b:66,l:0,r:100};saveCal();}}
+  else if(id==='calUp'||id==='calDown'){const d=id==='calUp'?.1:-.1;cal={...cal,t:+(cal.t+d).toFixed(2),b:+(cal.b+d).toFixed(2)};saveCal();}
   else if(id==='preCrop'){cal={...cal,t:img?Math.max(0,100-100*S.A*img.naturalWidth/img.naturalHeight):10,b:100,l:0,r:100};saveCal();}
   else if(id==='fitA'){if(img){S.A=clamp(((cal.b-cal.t)/100*img.naturalHeight)/((cal.r-cal.l)/100*img.naturalWidth),1.08,1.2);store.set('settings',S);renderControls();size();recompute(true);}}
 });
@@ -908,12 +932,47 @@ document.addEventListener('change',ev=>{
   else if(id==='eG'&&o){pushUndo();o.g=t.checked;saveStage();}
   else if(id==='eDg'&&o){pushUndo();o.dg=t.checked;saveStage();}
   else if(id==='bK'&&o){pushUndo();o.kara=t.checked;saveStage();}
-  else if(id==='shot'&&t.files[0]){const f=t.files[0],u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{img=im;if(im.naturalHeight/im.naturalWidth<1.45&&cal.t===14.1)cal={...cal,t:Math.max(0,100-100*S.A*im.naturalWidth/im.naturalHeight),b:100};saveCal();};im.src=u;return;}
+  else if(id==='shot'&&t.files[0]){const f=t.files[0],u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{img=im;applyAutoCal(im);};im.src=u;return;}
   else if(id==='len'||/^s[A-Z]/.test(id)||/^c[TBLRO]$/.test(id)||id==='eR'||id==='bW'){recompute(true);return;}
   else return;
   recompute(true);
 });
 function saveCal(){store.set('cal',cal);renderControls();draw();}
+/* スクショの壁を自動で見つける。
+   盤面のすぐ下にある金色のHPパネルの上端を探し、下の壁＝その 0.0102W 上、上の壁＝下の壁から 縦横比×W 上。
+   左右の壁は盤面の左右端（パネルが画面幅いっぱいなら画面の端）。端末の縦長さやノッチの有無に左右されない。 */
+function findPanel(im){
+  // 横だけ縮めて（縦は原寸）1行ずつ調べる。HPパネルの上端は「明るい黄色で、横一面ほぼ同じ色」の帯（約0.01W）
+  const iw=im.naturalWidth,ih=im.naturalHeight,sw=270;
+  const c=document.createElement('canvas');c.width=sw;c.height=ih;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,iw,ih,0,0,sw,ih);
+  const d=x.getImageData(0,0,sw,ih).data;
+  const yel=i=>{const r=d[i],g=d[i+1],b=d[i+2];return r>200&&g>165&&b<130&&r-b>100;};
+  const a=Math.round(sw*.2),b=Math.round(sw*.8);
+  const good=y=>{let n=0,sg=0,sg2=0;for(let xx=a;xx<b;xx++){const i=(y*sw+xx)*4;if(yel(i))n++;const g=d[i+1];sg+=g;sg2+=g*g;}
+    const m=b-a,sd=Math.sqrt(Math.max(0,sg2/m-(sg/m)**2));return n/m>=.92&&sd<=22;};
+  const need=Math.max(3,Math.round(.004*iw));let top=-1,run=0;
+  for(let y=Math.round(ih*.3);y<ih;y++){if(good(y)){run++;if(run>=need){top=y-run+1;break;}}else run=0;}
+  if(top<0)return null;
+  // 左右の端：帯の行で、真ん中から黄色が続く所まで
+  const yy=top+Math.min(2,need-1);let L=Math.round(sw/2),R=L;
+  const isY=xx=>yel((yy*sw+xx)*4)||yel(((yy+1)*sw+xx)*4);
+  while(L>0&&(isY(L-1)||isY(L-2)))L--;while(R<sw-1&&(isY(R+1)||isY(R+2)))R++;
+  let l=L/sw,r=(R+1)/sw;if(l<.03)l=0;if(r>.97)r=1;
+  const Wp=(r-l)*iw;if(top-1.25*Wp< -.02*ih)return null; // 盤面が画面に入りきらない → パネルではない
+  return {top,l,r};
+}
+function applyAutoCal(im){
+  const iw=im.naturalWidth,ih=im.naturalHeight,m=$('#calMsg');let p=null;
+  try{p=findPanel(im);}catch(e){p=null;}
+  if(p){const Wp=(p.r-p.l)*iw,bot=p.top-.0102*Wp,top=bot-S.A*Wp;
+    cal={...cal,l:+(p.l*100).toFixed(2),r:+(p.r*100).toFixed(2),t:+(top/ih*100).toFixed(2),b:+(bot/ih*100).toFixed(2)};
+    m.className='calmsg';m.textContent='HPパネルを見つけて、壁の位置を自動で合わせました。ずれていたら「枠ごと ▲▼」で直せます。';}
+  else if(ih/iw<1.45){cal={...cal,l:0,r:100,t:Math.max(0,100-100*S.A*iw/ih),b:100};
+    m.className='calmsg ng';m.textContent='盤面だけの画像として合わせました（下の端＝下の壁）。ずれていたら「手で細かく合わせる」で直せます。';}
+  else{cal={...cal,l:0,r:100,t:14.1,b:66};
+    m.className='calmsg ng';m.textContent='HPパネルが見つからなかったので、標準の位置に置きました。「手で細かく合わせる」で上下の壁を合わせてください。';}
+  m.hidden=false;saveCal();
+}
 document.addEventListener('keydown',ev=>{
   if(ev.target.matches('input,textarea'))return;
   if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ang=norm(ang+(ev.key==='ArrowLeft'?-1:1)*(ev.shiftKey?1:.1));after();ev.preventDefault();}
