@@ -91,6 +91,12 @@ body.editing .edit{display:block}
 .addrow{display:flex;flex-wrap:wrap;gap:6px}
 .addrow .btn{min-height:38px;padding:4px 10px;font-size:13.5px}
 a{color:var(--ref)}
+[hidden]{display:none!important}
+.guiderow{display:flex;align-items:center;gap:10px;margin:8px 0 2px;flex-wrap:wrap}
+.glbl{font-size:14px;color:var(--dim)}
+label.tg.off{opacity:.45}
+.shotbtn{position:absolute;right:8px;top:6px;z-index:2;display:inline-flex;align-items:center;gap:5px;background:var(--q);color:#0c0a1c;font-weight:800;border-radius:9px;padding:3px 11px;font-size:13px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.shotbtn svg{width:15px;height:15px}
 .calmsg{margin:6px 0;padding:6px 10px;border-radius:10px;font-size:14px;background:color-mix(in srgb,var(--ok) 12%,transparent);border-left:3px solid var(--ok)}
 .calmsg.ng{background:color-mix(in srgb,var(--gold) 12%,transparent);border-color:var(--gold)}
 .calmore{margin:6px 0}
@@ -116,10 +122,27 @@ footer{color:var(--dim);font-size:13px;line-height:1.6}
     <div class="fieldbox" id="fieldbox">
       <canvas id="cv" aria-label="盤面。引っ張って角度、タップで狙い、キャラはドラッグで移動"></canvas>
       <div class="hud" id="hud"></div>
+      <label class="shotbtn" for="shot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>スクショ</label>
     </div>
     <p class="dim" style="text-align:center;margin:6px 0 0">盤面を引っ張る＝モンストと同じ向きで発射 ／ タップ＝そこを狙う ／ キャラをドラッグ＝移動</p>
   </div>
   <div class="side">
+    <section class="card" aria-label="スクショ重ね">
+      <h2>自分のスクショに重ねる</h2>
+      <p class="dim" style="margin:0 0 6px">バトル画面のスクショ（画面全体のままでOK）を読み込むと、盤面の下の金色のHPパネルを見つけて、壁の位置を自動で合わせます。画像はこの端末から外に出ません。</p>
+      <div class="row"><label class="btn filebtn">スクショを選ぶ<input type="file" id="shot" accept="image/*"></label><button class="btn" id="shotClear">外す</button></div>
+      <p class="calmsg" id="calMsg" hidden></p>
+      <div class="row"><button class="btn" id="preAuto">自動で合わせる</button><button class="btn" id="calUp">枠ごと ▲</button><button class="btn" id="calDown">枠ごと ▼</button></div>
+      <details class="calmore"><summary>手で細かく合わせる</summary>
+      <p class="dim" style="margin:4px 0">盤面の枠の外は見えないので、スクショの壁ぎわ（ダメージウォールや壁に接したキャラ）が枠の端にくるように合わせます。</p>
+      <div class="row"><button class="btn" id="preCrop">盤面だけの画像用</button><button class="btn" id="fitA">縦横比を枠に合わせる</button></div>
+      <div class="rl"><span>上の壁</span><input type="range" id="cT" min="0" max="60" step="0.1"><output id="cTv"></output></div>
+      <div class="rl"><span>下の壁</span><input type="range" id="cB" min="30" max="100" step="0.1"><output id="cBv"></output></div>
+      <div class="rl"><span>左の壁</span><input type="range" id="cL" min="-5" max="20" step="0.1"><output id="cLv"></output></div>
+      <div class="rl"><span>右の壁</span><input type="range" id="cR" min="80" max="105" step="0.1"><output id="cRv"></output></div>
+      </details>
+      <div class="rl"><span>濃さ</span><input type="range" id="cO" min="0.2" max="1" step="0.05"><output id="cOv"></output></div>
+    </section>
     <section class="card" aria-label="操作">
       <div class="row">
         <div class="seg" role="group" aria-label="撃種"><button id="tR" class="ref">反射</button><button id="tP" class="pie">貫通</button></div>
@@ -130,7 +153,9 @@ footer{color:var(--dim);font-size:13px;line-height:1.6}
         <span class="ang" id="angv">0.0°</span>
         <button class="btn" data-da="0.1">+0.1</button><button class="btn" data-da="1">+1°</button>
       </div>
-      <div class="rl"><span>移動距離</span><input type="range" id="len" min="1.5" max="30" step="0.5"><output id="lenv"></output></div>
+      <div class="guiderow"><span class="glbl">ガイドの長さ</span><div class="seg" role="group" aria-label="ガイドの長さ"><button id="gB">反射の数</button><button id="gD">移動距離</button></div></div>
+      <div class="rl" id="nbRow"><span>反射</span><input type="range" id="nb" min="1" max="20" step="1"><output id="nbv"></output></div>
+      <div class="rl" id="lenRow"><span>移動距離</span><input type="range" id="len" min="1.5" max="30" step="0.5"><output id="lenv"></output></div>
       <div class="row">
         <label class="tg"><input type="checkbox" id="oIrr">イレバン予測</label>
         <label class="tg"><input type="checkbox" id="oAB">AB ブロック無視</label>
@@ -172,22 +197,6 @@ footer{color:var(--dim);font-size:13px;line-height:1.6}
       <p class="dim" id="qBoss"></p>
     </section>
 
-    <section class="card" aria-label="スクショ重ね">
-      <h2>自分のスクショに重ねる</h2>
-      <p class="dim" style="margin:0 0 6px">バトル画面のスクショ（画面全体のままでOK）を読み込むと、盤面の下の金色のHPパネルを見つけて、壁の位置を自動で合わせます。画像はこの端末から外に出ません。</p>
-      <div class="row"><label class="btn filebtn">スクショを選ぶ<input type="file" id="shot" accept="image/*"></label><button class="btn" id="shotClear">外す</button></div>
-      <p class="calmsg" id="calMsg" hidden></p>
-      <div class="row"><button class="btn" id="preAuto">自動で合わせる</button><button class="btn" id="calUp">枠ごと ▲</button><button class="btn" id="calDown">枠ごと ▼</button></div>
-      <details class="calmore"><summary>手で細かく合わせる</summary>
-      <p class="dim" style="margin:4px 0">盤面の枠の外は見えないので、スクショの壁ぎわ（ダメージウォールや壁に接したキャラ）が枠の端にくるように合わせます。</p>
-      <div class="row"><button class="btn" id="preCrop">盤面だけの画像用</button><button class="btn" id="fitA">縦横比を枠に合わせる</button></div>
-      <div class="rl"><span>上の壁</span><input type="range" id="cT" min="0" max="60" step="0.1"><output id="cTv"></output></div>
-      <div class="rl"><span>下の壁</span><input type="range" id="cB" min="30" max="100" step="0.1"><output id="cBv"></output></div>
-      <div class="rl"><span>左の壁</span><input type="range" id="cL" min="-5" max="20" step="0.1"><output id="cLv"></output></div>
-      <div class="rl"><span>右の壁</span><input type="range" id="cR" min="80" max="105" step="0.1"><output id="cRv"></output></div>
-      </details>
-      <div class="rl"><span>濃さ</span><input type="range" id="cO" min="0.2" max="1" step="0.05"><output id="cOv"></output></div>
-    </section>
 
     <section class="card" aria-label="設定">
       <details>
@@ -633,7 +642,9 @@ if(typeof module!=='undefined')module.exports={QUESTS,mapObj,simulate,analyze,MA
 const $=s=>document.querySelector(s);
 const LS='seibo3.v1.';
 const store={get(k,d){try{const v=localStorage.getItem(LS+k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(LS+k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem(LS+k);}catch(e){}}};
-const DEF={A:1.125,br:.0455,es:1,jit:1,len:9,irr:true,decel:true,v:2};
+const DEF={A:1.125,br:.0455,es:1,jit:1,len:9,irr:true,decel:true,v:2,guide:'b',nb:6};
+// 盤面の絵のうち、上の壁より上（ボスHPゲージの帯）と下の壁より下の幅。実機スクショで 0.119W と 0.0102W。ゲームと同じ見た目の比率にするため描く
+const MT=.119,MB=.0102;
 const S=Object.assign({},DEF,store.get('settings',{}));
 // v1（縦横比 1.146）で保存した設定・盤面を v2（1.125）へ。縦の位置だけ同じ割合で縮める
 if(!(S.v>=2)){
@@ -696,13 +707,16 @@ function renderControls(){
   $('#shooters').innerHTML=['1st','2nd','3rd','4th'].map((n,i)=>`<button data-sh="${i}" aria-pressed="${W.shooter===i}">${n}</button>`).join('');
   $('#angv').textContent=ang.toFixed(1)+'°';
   $('#len').value=S.len;$('#lenv').textContent='×'+S.len.toFixed(1);
+  const gb=S.guide!=='d';$('#gB').setAttribute('aria-pressed',gb);$('#gD').setAttribute('aria-pressed',!gb);
+  $('#nb').value=S.nb;$('#nbv').textContent=S.nb+'反射';$('#nbRow').hidden=!gb;$('#lenRow').hidden=gb;
+  $('#oDecel').disabled=gb;$('#oDecel').closest('label').classList.toggle('off',gb);$('#oDecel').closest('label').title=gb?'「移動距離」のガイドの時だけ使います':'';
   $('#oIrr').checked=S.irr;$('#oAB').checked=opt.ab;$('#oAW').checked=opt.aw;$('#oKara').checked=opt.kara;$('#oDecel').checked=S.decel;
   $('#mAim').setAttribute('aria-pressed',mode==='aim');$('#mEdit').setAttribute('aria-pressed',mode==='edit');
   document.body.classList.toggle('editing',mode==='edit');
   for(const [id,v,f] of [['sA',S.A,3],['sBr',S.br,4],['sEs',S.es,2],['sJ',S.jit,1]]){$('#'+id).value=v;$('#'+id+'v').textContent=(+v).toFixed(f);}
   for(const k of ['t','b','l','r']){$('#c'+k.toUpperCase()).value=cal[k];$('#c'+k.toUpperCase()+'v').textContent=(+cal[k]).toFixed(1);}
   $('#cO').value=cal.o;$('#cOv').textContent=Math.round(cal.o*100)+'%';
-  document.documentElement.style.setProperty('--A',S.A);
+  document.documentElement.style.setProperty('--A',S.A+MT+MB);
   renderEdit();
 }
 const ADD=[['enemy','敵'],['block','ブロック'],['panel','撃種パネル'],['sword','剣パネル'],['mine','地雷'],['photon','フォトン'],['base','ベース'],['warp','ワープ'],['wc','チェンジパネル']];
@@ -721,10 +735,13 @@ function renderEdit(){
 function kindName(k){return {block:'ブロック',panel:'撃種変化パネル',sword:'剣パネル',mine:'地雷',photon:'フォトン',base:'ビジョンベース',warp:'ワープ',wc:'ウォールチェンジパネル',launcher:'ランチャー',cpanel:'色パネル',slow:'減速床'}[k]||k;}
 
 /* ---------- 計算 ---------- */
-function simOpts(){return {ang,type,len:S.len,ab:opt.ab,aw:opt.aw,kara:opt.kara,decel:S.decel,maxB:120,jit:S.jit,prot:.002};}
+// ガイド：「反射の数」（初期 6 反射、ゲームのガイド線と同じ考え方。減速は見ない）か「移動距離」（減速あり）
+function simOpts(){const b=S.guide!=='d';return {ang,type,len:b?80:S.len,ab:opt.ab,aw:opt.aw,kara:opt.kara,decel:b?false:S.decel,maxB:b?S.nb:120,jit:S.jit,prot:.002};}
 function recompute(full){
   W.A=S.A;W.br=S.br;W.es=S.es;
   res=simulate(W,simOpts());
+  // 反射の数で止めた時は、最後の反射のあとの向きを点線で少しだけ見せる
+  if(S.guide!=='d'&&res.st&&res.pts.length>1){const ext=simulate(W,{...simOpts(),maxB:S.nb+1});if(ext.len>res.len+.01)res.stub=cutPath(ext.pts,res.len+.22);}
   clearTimeout(anaTimer);
   if(S.irr){ if(full) ana=analyze(W,simOpts(),res,36); else {ana=null;anaTimer=setTimeout(()=>{ana=analyze(W,simOpts(),res,36);draw();renderRoute();},140);} }
   else ana=null;
@@ -762,18 +779,23 @@ function renderRoute(){
 /* ---------- 描画 ---------- */
 const cv=$('#cv'),ctx=cv.getContext('2d');let PX=1,img=null;
 function size(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);PX=cv.width;draw();}
-const X=v=>v*PX,Y=v=>v*PX;
+const X=v=>v*PX,Y=v=>(v+MT)*PX;
 function draw(){
   if(!W||!PX)return;
-  const H=S.A*PX,u=PX/400;
+  const H=S.A*PX,TH=cv.height,u=PX/400,y0=Y(0),y1=Y(S.A);
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
-  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1a1640');g.addColorStop(1,'#0e0c24');ctx.fillStyle=g;ctx.fillRect(0,0,PX,H);
+  ctx.fillStyle='#0b0a1d';ctx.fillRect(0,0,PX,TH);
+  const g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'#1a1640');g.addColorStop(1,'#0e0c24');ctx.fillStyle=g;ctx.fillRect(0,y0,PX,H);
   if(img){ctx.globalAlpha=cal.o;const iw=img.naturalWidth,ih=img.naturalHeight,l=cal.l/100*iw,r=cal.r/100*iw,t=cal.t/100*ih,b=cal.b/100*ih;
-    const sx=PX/(r-l),sy=H/(b-t);ctx.drawImage(img,-l*sx,-t*sy,iw*sx,ih*sy);ctx.globalAlpha=1;}
+    const sx=PX/(r-l),sy=H/(b-t);ctx.drawImage(img,-l*sx,y0-t*sy,iw*sx,ih*sy);ctx.globalAlpha=1;}
+  // 壁の外（上：ボスのHPゲージの帯、下：HPパネルとのすき間）。キャラは入れないので暗くする
+  ctx.fillStyle=img?'rgba(8,6,20,.5)':'rgba(8,6,20,.6)';ctx.fillRect(0,0,PX,y0);ctx.fillRect(0,y1,PX,TH-y1);
+  if(!img){ctx.save();ctx.beginPath();ctx.rect(0,0,PX,y0);ctx.clip();ctx.strokeStyle='rgba(255,255,255,.05)';ctx.lineWidth=1*u;
+    for(let k=-y0;k<PX;k+=10*u){ctx.beginPath();ctx.moveTo(k,y0);ctx.lineTo(k+y0,0);ctx.stroke();}ctx.restore();}
   ctx.strokeStyle='rgba(255,255,255,.05)';ctx.lineWidth=1;
-  for(let i=1;i<8;i++){ctx.beginPath();ctx.moveTo(X(i/8),0);ctx.lineTo(X(i/8),H);ctx.stroke();}
-  for(let i=1;i<10;i++){ctx.beginPath();ctx.moveTo(0,Y(i/8));ctx.lineTo(PX,Y(i/8));ctx.stroke();}
-  ctx.strokeStyle=img?'#ff3b4d':Q.c;ctx.lineWidth=3*u;ctx.strokeRect(1.5*u,1.5*u,PX-3*u,H-3*u);
+  for(let i=1;i<8;i++){ctx.beginPath();ctx.moveTo(X(i/8),y0);ctx.lineTo(X(i/8),y1);ctx.stroke();}
+  for(let i=1;i/8<S.A;i++){ctx.beginPath();ctx.moveTo(0,Y(i/8));ctx.lineTo(PX,Y(i/8));ctx.stroke();}
+  ctx.strokeStyle=img?'#ff3b4d':Q.c;ctx.lineWidth=3*u;ctx.strokeRect(1.5*u,y0+1.5*u,PX-3*u,H-3*u);
   for(const o of W.objs) if(o.k!=='enemy'&&o.k!=='block') drawZone(o,u);
   for(const o of W.objs) if(o.k==='block') drawBlock(o,u);
   for(const o of W.objs) if(o.k==='enemy') drawEnemy(o,u);
@@ -781,6 +803,8 @@ function draw(){
   if(res){
     for(const c of res.clones){ctx.setLineDash([6*u,5*u]);ctx.strokeStyle=getC('--gold');ctx.lineWidth=2.5*u;ctx.beginPath();ctx.moveTo(X(c.x0),Y(c.y0));ctx.lineTo(X(c.x1),Y(c.y1));ctx.stroke();ctx.setLineDash([]);}
     const p=res.pts;
+    if(res.stub){const sp=res.stub,c=sp[sp.length-1].t==='p'?'#ff78d6':'#5ee3ff';ctx.strokeStyle=c;ctx.lineWidth=2.5*u;ctx.setLineDash([5*u,4*u]);poly(sp);ctx.setLineDash([]);
+      const a=sp[sp.length-2],b=sp[sp.length-1],an=Math.atan2(b.y-a.y,b.x-a.x),hx=X(b.x),hy=Y(b.y);ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(hx+Math.cos(an)*7*u,hy+Math.sin(an)*7*u);ctx.lineTo(hx+Math.cos(an+2.5)*7*u,hy+Math.sin(an+2.5)*7*u);ctx.lineTo(hx+Math.cos(an-2.5)*7*u,hy+Math.sin(an-2.5)*7*u);ctx.closePath();ctx.fill();}
     for(let pass=0;pass<2;pass++)for(let i=1;i<p.length;i++){
       const c=p[i].t==='r'?'#5ee3ff':'#ff78d6';ctx.strokeStyle=pass?c:c+'44';ctx.lineWidth=(pass?3:9)*u;ctx.lineCap='round';
       ctx.beginPath();ctx.moveTo(X(p[i-1].x),Y(p[i-1].y));ctx.lineTo(X(p[i].x),Y(p[i].y));ctx.stroke();}
@@ -788,7 +812,7 @@ function draw(){
     ctx.font=`800 ${10*u}px "M PLUS Rounded 1c",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
     for(const q of p)if(q.b&&q.b<=60){const f=fmap.get(q.b);ctx.fillStyle=f==null?'#fff':f<.1?'#4cf0a0':f<.3?'#ffcf4a':'#ff5d6c';ctx.beginPath();ctx.arc(X(q.x),Y(q.y),7*u,0,7);ctx.fill();ctx.fillStyle='#0c0a1c';ctx.fillText(q.b,X(q.x),Y(q.y)+.5*u);}
     if(ana)for(const r of ana.risky)if(r.jump>=.08||(r.flags||[]).length){ctx.strokeStyle='#ff5d6c';ctx.lineWidth=2.5*u;ctx.beginPath();ctx.arc(X(r.x),Y(r.y),14*u,0,7);ctx.stroke();ctx.fillStyle='#ff5d6c';ctx.font=`800 ${12*u}px sans-serif`;ctx.fillText('!',X(r.x)+15*u,Y(r.y)-13*u);}
-    const e=p[p.length-1];ctx.strokeStyle='#fff';ctx.lineWidth=2*u;ctx.setLineDash([3*u,3*u]);ctx.beginPath();ctx.arc(X(e.x),Y(e.y),S.br*PX,0,7);ctx.stroke();ctx.setLineDash([]);
+    if(!res.stub){const e=p[p.length-1];ctx.strokeStyle='#fff';ctx.lineWidth=2*u;ctx.setLineDash([3*u,3*u]);ctx.beginPath();ctx.arc(X(e.x),Y(e.y),S.br*PX,0,7);ctx.stroke();ctx.setLineDash([]);}
   }
   W.chars.forEach((c,i)=>drawChar(c,i,u));
   if(drag&&drag.kind==='aim'&&drag.moved){ctx.strokeStyle='rgba(255,207,74,.8)';ctx.lineWidth=2*u;ctx.beginPath();ctx.moveTo(X(drag.x0),Y(drag.y0));ctx.lineTo(X(drag.x),Y(drag.y));ctx.stroke();}
@@ -800,7 +824,7 @@ function cutPath(p,L){const out=[p[0]];let acc=0;for(let i=1;i<p.length;i++){con
 function poly(p){ctx.beginPath();ctx.moveTo(X(p[0].x),Y(p[0].y));for(let i=1;i<p.length;i++)ctx.lineTo(X(p[i].x),Y(p[i].y));ctx.stroke();}
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 function drawBlock(o,u){
-  const x=X(o.x-o.w/2),y=Y(o.y-o.h/2),w=X(o.w),h=Y(o.h),off=opt.ab||(o.kara&&!opt.kara);
+  const x=X(o.x-o.w/2),y=Y(o.y-o.h/2),w=X(o.w),h=X(o.h),off=opt.ab||(o.kara&&!opt.kara);
   rr(x+1,y+1,w-2,h-2,4*u);
   if(off){ctx.setLineDash([4*u,4*u]);ctx.strokeStyle='rgba(200,195,240,.35)';ctx.lineWidth=1.2*u;ctx.stroke();ctx.setLineDash([]);}
   else{const g=ctx.createLinearGradient(x,y,x,y+h);g.addColorStop(0,o.kara?'#8a5560':'#6b6888');g.addColorStop(1,o.kara?'#4a2a33':'#35324f');ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1*u;ctx.stroke();}
@@ -852,7 +876,7 @@ function selRing(x,y,r,u){ctx.strokeStyle='#fff';ctx.lineWidth=2*u;ctx.setLineDa
 
 /* ---------- 操作 ---------- */
 let drag=null;
-function fpos(ev){const r=cv.getBoundingClientRect();return {x:(ev.clientX-r.left)/r.width,y:(ev.clientY-r.top)/r.width};}
+function fpos(ev){const r=cv.getBoundingClientRect();return {x:(ev.clientX-r.left)/r.width,y:(ev.clientY-r.top)/r.width-MT};}
 function hitObj(p){
   let best=null,bd=1e9;
   for(const o of W.objs){const rad=o.k==='enemy'?o.r*S.es:o.k==='block'?o.w*.6:Math.max(o.r,.03);const d=Math.hypot(p.x-o.x,p.y-o.y);if(d<rad+.01&&d/rad<bd){bd=d/rad;best=o;}}
@@ -898,6 +922,7 @@ document.addEventListener('click',ev=>{
   if(t.dataset.add){pushUndo();addObj(t.dataset.add);after();return;}
   const id=t.id;
   if(id==='tR'||id==='tP'){pushUndo();type=id==='tR'?'r':'p';after();}
+  else if(id==='gB'||id==='gD'){S.guide=id==='gB'?'b':'d';store.set('settings',S);renderControls();recompute(true);}
   else if(id==='mAim'||id==='mEdit'){mode=id==='mAim'?'aim':'edit';sel=null;renderControls();draw();}
   else if(id==='undo'){const u=undoStack.pop();if(u){const v=JSON.parse(u);W.objs=v.objs;W.chars=v.chars;ang=v.ang;type=v.type;W.shooter=v.shooter;after();}}
   else if(id==='resetStage'){pushUndo();store.del('stage.'+stageKey());const keep=undoStack;loadStage();undoStack=keep;renderControls();recompute(true);}
@@ -924,7 +949,8 @@ document.addEventListener('input',ev=>{
   const t=ev.target,id=t.id,v=parseFloat(t.value);
   const o=W.objs.find(o=>o.id===sel);
   if(id==='len'){S.len=v;$('#lenv').textContent='×'+v.toFixed(1);}
-  else if(id==='sA'){S.A=v;document.documentElement.style.setProperty('--A',v);requestAnimationFrame(size);}
+  else if(id==='nb'){S.nb=Math.round(v);$('#nbv').textContent=S.nb+'反射';}
+  else if(id==='sA'){S.A=v;document.documentElement.style.setProperty('--A',v+MT+MB);requestAnimationFrame(size);}
   else if(id==='sBr')S.br=v;else if(id==='sEs')S.es=v;else if(id==='sJ')S.jit=v;
   else if(id==='eName'&&o){o.n=t.value;draw();saveStage();return;}
   else if(id==='eR'&&o){o.r=v;t.nextElementSibling.textContent=v.toFixed(3);}
@@ -943,7 +969,7 @@ document.addEventListener('change',ev=>{
   else if(id==='eDg'&&o){pushUndo();o.dg=t.checked;saveStage();}
   else if(id==='bK'&&o){pushUndo();o.kara=t.checked;saveStage();}
   else if(id==='shot'&&t.files[0]){const f=t.files[0],u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{img=im;applyAutoCal(im);};im.src=u;return;}
-  else if(id==='len'||/^s[A-Z]/.test(id)||/^c[TBLRO]$/.test(id)||id==='eR'||id==='bW'){recompute(true);return;}
+  else if(id==='len'||id==='nb'||/^s[A-Z]/.test(id)||/^c[TBLRO]$/.test(id)||id==='eR'||id==='bW'){recompute(true);return;}
   else return;
   recompute(true);
 });
