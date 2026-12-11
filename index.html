@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>星墓ガイド 第3期</title>
-<meta name="claude:search" content="破界の星墓 第3期（6〜10階層）の5クエスト用の非公式ルートシミュレーター。盤面に敵・ブロック・パネルを置き、引っ張って角度を決めると反射タイプと貫通タイプの軌道、壁ふれ数、地雷やフォトンの回収、イレギュラーバウンドが起きやすい所を表示する。暗い星空色の盤面に光るガイド線が描かれる、モンストガイド風のツール。">
+<meta name="claude:search" content="モンストのバトル画面のスクショを読み込むと、壁の位置と 1st〜4th の位置・手番を自動で合わせ、引っ張った角度の壁の反射ガイド線をスクショの上に重ねて表示する非公式ツール。破界の星墓 第3期向け。">
 <meta name="theme-color" content="#0c0a1c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,33 +17,25 @@
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE  everyday tool for a hard quest, calm and exact, game-adjacent
-   IDEA   the battle field itself, as a lit tactics board with a glowing guide line
-   PICTURE the live field: walls, blocks, enemy hitboxes, the shot and its ghost fan
-   COLOUR  tomb-night violet ground, star gold accent, cyan for reflect, pink for pierce
+   IDEA   your own screenshot with one glowing guide line on top
+   PICTURE the live field: walls, the four characters, the shot and its bounces
+   COLOUR  tomb-night violet ground, star gold accent, cyan for the guide
    TYPE    M PLUS Rounded 1c 800 for titles and numbers, 500 for text
-   LAYOUT  laptop: field left, controls and notes right; phone: tabs, field, controls, notes */
-:root{color-scheme:dark;--bg:#0c0a1c;--bg2:#120f29;--panel:#17143a;--line:#2d2860;--ink:#f3f0ff;--dim:#aaa3d4;--gold:#ffcf4a;--ref:#5ee3ff;--pie:#ff78d6;--bad:#ff5d6c;--ok:#4cf0a0;--q:#a76bff}
+   LAYOUT  laptop: field left, controls right; phone: field, then controls */
+:root{color-scheme:dark;--bg:#0c0a1c;--bg2:#120f29;--panel:#17143a;--line:#2d2860;--ink:#f3f0ff;--dim:#aaa3d4;--gold:#ffcf4a;--ref:#5ee3ff;--bad:#ff5d6c;--ok:#4cf0a0;--q:#a76bff}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:15px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
-button,input,select{font:inherit;color:inherit}
-header{background:linear-gradient(180deg,color-mix(in srgb,var(--q) 26%,var(--bg)) 0%,var(--bg) 100%);padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 6px max(16px,env(safe-area-inset-left))}
+button,input{font:inherit;color:inherit}
+header{background:linear-gradient(180deg,color-mix(in srgb,var(--q) 26%,var(--bg)) 0%,var(--bg) 100%);padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left))}
 .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 h1{font-size:clamp(22px,3.4vw,30px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.01em}
 h1 small{font-size:.55em;color:var(--gold);margin-left:6px}
 .badge{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--dim);margin-left:auto}
-.qtabs,.stabs{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
-.qtabs::-webkit-scrollbar,.stabs::-webkit-scrollbar{display:none}
-.qt{flex:none;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg2);border-radius:14px;padding:6px 12px 6px 8px;min-height:44px;cursor:pointer}
-.qt b{font-size:20px;font-weight:800;color:var(--c);width:30px;text-align:center}
-.qt span{font-size:14px;white-space:nowrap}
-.qt[aria-pressed=true]{background:color-mix(in srgb,var(--c) 22%,var(--bg2));border-color:var(--c)}
-.st{flex:none;border:1px solid var(--line);background:transparent;border-radius:99px;padding:6px 14px;min-height:40px;font-size:14px;white-space:nowrap;cursor:pointer}
-.st[aria-pressed=true]{background:var(--q);border-color:var(--q);color:#0c0a1c;font-weight:800}
 main{display:grid;gap:16px;padding:10px max(16px,env(safe-area-inset-right)) 32px max(16px,env(safe-area-inset-left));max-width:1240px;margin:0 auto}
 @media(min-width:900px){main{grid-template-columns:auto minmax(340px,1fr);align-items:start}.fieldcol{position:sticky;top:8px;width:min(560px,calc((100svh - 60px)/var(--A)))}}
 .fieldbox{position:relative;width:100%;margin:0 auto;aspect-ratio:1/var(--A);border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 0 30px color-mix(in srgb,var(--q) 30%,transparent);touch-action:none;background:#0a0918}
-@media(max-width:899px){.fieldbox{width:min(100%,calc((100svh - 230px)/var(--A)),620px)}}
+@media(max-width:899px){.fieldbox{width:min(100%,calc((100svh - 150px)/var(--A)),620px)}}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
 .hud{position:absolute;left:8px;top:8px;display:flex;gap:6px;pointer-events:none}
 .hud span{background:rgba(10,9,24,.78);border-radius:8px;padding:2px 8px;font-size:13px;white-space:nowrap}
@@ -52,49 +44,23 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:cro
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .seg button{border:0;background:transparent;padding:8px 14px;min-height:44px;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--q);color:#0c0a1c;font-weight:800}
-.seg button.ref[aria-pressed=true]{background:var(--ref)}
-.seg button.pie[aria-pressed=true]{background:var(--pie)}
+.seg button[aria-pressed=true]{background:var(--gold);color:#0c0a1c;font-weight:800}
 .btn{border:1px solid var(--line);background:var(--bg2);border-radius:12px;padding:8px 12px;min-height:44px;cursor:pointer}
-.btn:hover,.seg button:hover,.st:hover,.qt:hover{border-color:var(--q)}
-.btn:focus-visible,.seg button:focus-visible,.st:focus-visible,.qt:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn:hover,.seg button:hover{border-color:var(--q)}
+.btn:focus-visible,.seg button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .angrow{display:grid;grid-template-columns:1fr 1fr minmax(4.2em,1.7fr) 1fr 1fr;gap:6px;align-items:center;margin:6px 0}
 .angrow .btn{padding:8px 4px;max-width:76px;width:100%;justify-self:center}
 .ang{font-size:22px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
 label.tg{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;padding:6px 10px;min-height:44px;cursor:pointer;font-size:14px;white-space:nowrap}
 label.tg input{width:18px;height:18px;accent-color:var(--q)}
 input[type=range]{width:100%;accent-color:var(--q);height:32px}
-.rl{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-size:14px}
+.rl{display:grid;grid-template-columns:6em minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-size:14px}
 .rl output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.2em,1fr));gap:6px}
-.stat{background:var(--bg2);border-radius:10px;padding:6px 8px}
-.stat b{display:block;font-size:22px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
-.stat span{font-size:12.5px;color:var(--dim)}
-.strip{display:flex;gap:3px;margin:8px 0 2px;flex-wrap:wrap}
-.strip i{font-style:normal;font-size:12px;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-weight:800;color:#0c0a1c}
-.warn{list-style:none;margin:6px 0 0;padding:0}
-.warn li{border-left:3px solid var(--bad);padding:4px 10px;margin:6px 0;background:color-mix(in srgb,var(--bad) 9%,transparent);border-radius:0 8px 8px 0;font-size:14px}
-.warn li.mid{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 8%,transparent)}
-.ok{color:var(--ok)}
 .dim{color:var(--dim);font-size:13.5px}
-ol.steps{margin:4px 0;padding-left:1.3em}
-ol.steps li{margin:3px 0}
-.tags{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
-.tags span{font-size:12.5px;border:1px solid var(--line);border-radius:99px;padding:1px 9px;white-space:nowrap}
-.tags span.need{border-color:var(--q);color:var(--ink);background:color-mix(in srgb,var(--q) 18%,transparent)}
 details summary{cursor:pointer;font-weight:800;min-height:32px}
-.hits{font-size:14px;margin:6px 0 0}
-.edit{display:none}
-body.editing .edit{display:block}
-.sel{font-size:14px}
-.sel input[type=text]{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:16px}
-.addrow{display:flex;flex-wrap:wrap;gap:6px}
-.addrow .btn{min-height:38px;padding:4px 10px;font-size:13.5px}
 a{color:var(--ref)}
 [hidden]{display:none!important}
-.guiderow{display:flex;align-items:center;gap:10px;margin:8px 0 2px;flex-wrap:wrap}
 .glbl{font-size:14px;color:var(--dim)}
-label.tg.off{opacity:.45}
 .shotbtn{position:absolute;right:8px;top:6px;z-index:2;display:inline-flex;align-items:center;gap:5px;background:var(--q);color:#0c0a1c;font-weight:800;border-radius:9px;padding:3px 11px;font-size:13px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.4)}
 .shotbtn svg{width:15px;height:15px}
 .glook{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}.glhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.glhead .glbl{margin-right:auto}.btn.sm{min-height:36px;padding:4px 10px;font-size:13px}
@@ -105,19 +71,17 @@ label.tg.off{opacity:.45}
 .filebtn{position:relative;display:inline-flex;align-items:center;background:var(--q);color:#0c0a1c;font-weight:800;border-color:var(--q)}
 .filebtn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .filebtn:focus-within{outline:2px solid var(--gold);outline-offset:2px}
-@media(max-width:480px){main{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}.card{padding:12px}label.tg{font-size:13.5px;padding:6px 9px}.seg button{padding:8px 11px}}
 footer{color:var(--dim);font-size:13px;line-height:1.6}
+@media(max-width:480px){main{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}.card{padding:12px}label.tg{font-size:13.5px;padding:6px 9px}.seg button{padding:8px 11px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header>
   <div class="top">
-    <h1>星墓ガイド<small>破界の星墓 第3期</small></h1>
-    <span class="badge">非公式・推定データ ・ <span class="ver">v9</span></span>
+    <h1>星墓ガイド<small>壁の反射ガイド</small></h1>
+    <span class="badge">非公式 ・ <span class="ver">v10</span></span>
   </div>
-  <nav class="qtabs" id="qtabs" aria-label="クエスト"></nav>
-  <nav class="stabs" id="stabs" aria-label="ステージ"></nav>
 </header>
 <main>
   <div class="fieldcol">
@@ -126,860 +90,254 @@ footer{color:var(--dim);font-size:13px;line-height:1.6}
       <div class="hud" id="hud"></div>
       <label class="shotbtn" for="shot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>スクショ</label>
     </div>
-    <p class="dim" style="text-align:center;margin:6px 0 0">盤面を引っ張る＝モンストと同じ向きで発射 ／ タップ＝そこを狙う ／ キャラをドラッグ＝移動</p>
+    <p class="dim" style="text-align:center;margin:6px 0 0">盤面を引っ張る＝モンストと同じ向きで発射 ／ タップ＝そこを狙う ／ キャラはドラッグで移動（どこにでも置けます）</p>
   </div>
   <div class="side">
-    <section class="card" aria-label="スクショ重ね">
-      <h2>自分のスクショに重ねる</h2>
-      <p class="dim" style="margin:0 0 6px">バトル画面のスクショ（画面全体のままでOK）を読み込むと、盤面の下の金色のHPパネルを見つけて、壁の位置を自動で合わせます。キャラの上の「1st〜4th」の文字から 4 体の位置を、HPパネルで飛び出している顔から手番を読み取ります。画像はこの端末から外に出ません。</p>
-      <div class="row"><label class="btn filebtn">スクショを選ぶ<input type="file" id="shot" accept="image/*"></label><button class="btn" id="shotClear">外す</button></div>
+    <section class="card" aria-label="スクショ">
+      <h2>スクショを読み込む</h2>
+      <p class="dim" style="margin:0 0 6px">バトル画面のスクショ（画面全体のまま）を選ぶと、盤面の下の金色のHPパネルを目印に<b>壁の位置を自動で合わせ</b>、キャラの上の「1st〜4th」から 4 体の位置を、HPパネルで飛び出している顔から手番を読み取ります。画像はこの端末から外に出ません。</p>
+      <div class="row"><label class="btn filebtn">スクショを選ぶ<input type="file" id="shot" accept="image/*"></label><button class="btn" id="readChars">キャラを読み直す</button><button class="btn" id="shotClear">外す</button></div>
       <p class="calmsg" id="calMsg" hidden></p>
       <p class="calmsg" id="charMsg" hidden></p>
-      <div class="row"><button class="btn" id="preAuto">自動で合わせる</button><button class="btn" id="readChars">キャラを読み直す</button><button class="btn" id="calUp">枠ごと ▲</button><button class="btn" id="calDown">枠ごと ▼</button></div>
-      <details class="calmore"><summary>手で細かく合わせる</summary>
-      <p class="dim" style="margin:4px 0">盤面の枠の外は見えないので、スクショの壁ぎわ（ダメージウォールや壁に接したキャラ）が枠の端にくるように合わせます。</p>
-      <div class="row"><button class="btn" id="preCrop">盤面だけの画像用</button><button class="btn" id="fitA">縦横比を枠に合わせる</button></div>
-      <div class="rl"><span>上の壁</span><input type="range" id="cT" min="0" max="60" step="0.1"><output id="cTv"></output></div>
-      <div class="rl"><span>下の壁</span><input type="range" id="cB" min="30" max="100" step="0.1"><output id="cBv"></output></div>
-      <div class="rl"><span>左の壁</span><input type="range" id="cL" min="-5" max="20" step="0.1"><output id="cLv"></output></div>
-      <div class="rl"><span>右の壁</span><input type="range" id="cR" min="80" max="105" step="0.1"><output id="cRv"></output></div>
+      <div class="rl"><span>スクショの濃さ</span><input type="range" id="cO" min="0.2" max="1" step="0.05"><output id="cOv"></output></div>
+      <details class="calmore"><summary>壁がずれている時</summary>
+      <p class="dim" style="margin:4px 0">赤い枠が壁です。枠の外にはキャラが入れません。</p>
+      <div class="row"><button class="btn" id="preAuto">自動で合わせ直す</button><button class="btn" id="calUp">枠ごと ▲</button><button class="btn" id="calDown">枠ごと ▼</button></div>
+      <div class="rl"><span>上の壁</span><input type="range" id="cT" min="0" max="60" step="0.05"><output id="cTv"></output></div>
+      <div class="rl"><span>下の壁</span><input type="range" id="cB" min="30" max="100" step="0.05"><output id="cBv"></output></div>
+      <div class="rl"><span>左の壁</span><input type="range" id="cL" min="-5" max="20" step="0.05"><output id="cLv"></output></div>
+      <div class="rl"><span>右の壁</span><input type="range" id="cR" min="80" max="105" step="0.05"><output id="cRv"></output></div>
       </details>
-      <div class="rl"><span>濃さ</span><input type="range" id="cO" min="0.2" max="1" step="0.05"><output id="cOv"></output></div>
     </section>
-    <section class="card" aria-label="操作">
-      <div class="row">
-        <div class="seg" role="group" aria-label="撃種"><button id="tR" class="ref">反射</button><button id="tP" class="pie">貫通</button></div>
-        <div class="seg" role="group" aria-label="手番" id="shooters"></div>
-      </div>
+    <section class="card" aria-label="ガイド">
+      <h2>ガイド</h2>
+      <div class="row"><span class="glbl">撃つキャラ</span><div class="seg" role="group" aria-label="撃つキャラ" id="shooters"></div><button class="btn" id="undo">元に戻す</button></div>
       <div class="angrow">
         <button class="btn" data-da="-1">−1°</button><button class="btn" data-da="-0.1">−0.1</button>
         <span class="ang" id="angv">0.0°</span>
         <button class="btn" data-da="0.1">+0.1</button><button class="btn" data-da="1">+1°</button>
       </div>
-      <div class="guiderow"><span class="glbl">ガイドの長さ</span><div class="seg" role="group" aria-label="ガイドの長さ"><button id="gB">反射の数</button><button id="gD">移動距離</button></div></div>
-      <div class="rl" id="nbRow"><span>反射</span><input type="range" id="nb" min="1" max="20" step="1"><output id="nbv"></output></div>
-      <div class="rl" id="lenRow"><span>移動距離</span><input type="range" id="len" min="1.5" max="30" step="0.5"><output id="lenv"></output></div>
-      <div class="row">
-        <label class="tg"><input type="checkbox" id="oIrr">イレバン予測</label>
-        <label class="tg"><input type="checkbox" id="oAB">AB ブロック無視</label>
-        <label class="tg"><input type="checkbox" id="oAW">AW ワープ無視</label>
-        <label class="tg"><input type="checkbox" id="oKara">からくり出現</label>
-        <label class="tg"><input type="checkbox" id="oDecel">ヒットで減速</label>
-      </div>
+      <div class="rl"><span>反射の数</span><input type="range" id="nb" min="1" max="20" step="1"><output id="nbv"></output></div>
       <div class="glook">
         <div class="glhead"><span class="glbl">ガイドの見た目</span><button class="btn sm" id="gLook">目印を見やすく</button><button class="btn sm" id="gStd">標準に戻す</button></div>
         <div class="rl"><span>線の太さ</span><input type="range" id="gw" min="0.25" max="1.5" step="0.05"><output id="gwv"></output></div>
         <div class="rl"><span>線の濃さ</span><input type="range" id="ga" min="0.15" max="1" step="0.05"><output id="gav"></output></div>
         <div class="row"><label class="tg"><input type="checkbox" id="oNum">反射の番号の丸</label></div>
       </div>
-      <div class="row">
-        <div class="seg" role="group" aria-label="モード"><button id="mAim">ルート確認</button><button id="mEdit">盤面を編集</button></div>
-        <button class="btn" id="undo">元に戻す</button>
-      </div>
-      <div class="edit" id="editBox">
-        <p class="dim" style="margin:4px 0">敵・ブロック・パネルをドラッグで動かせます。選ぶと大きさや名前を変えられます。変更はこの端末に保存されます。</p>
-        <div class="sel" id="selBox"></div>
-        <div class="addrow" id="addRow"></div>
-        <div class="row"><button class="btn" id="resetStage">このステージを初期配置に戻す</button></div>
-      </div>
     </section>
-
-    <section class="card" aria-label="このルート">
-      <h2 id="routeTitle">このルート</h2>
-      <div class="stats" id="stats"></div>
-      <div id="stab"></div>
-      <div class="hits" id="hits"></div>
-      <ul class="warn" id="warn"></ul>
-    </section>
-
-    <section class="card" aria-label="攻略メモ">
-      <h2 id="memoTitle">攻略メモ</h2>
-      <ol class="steps" id="steps"></ol>
-      <p class="dim" id="memoTip"></p>
-    </section>
-
-    <section class="card" aria-label="クエスト情報">
-      <h2 id="qTitle">クエスト情報</h2>
-      <div class="tags" id="need"></div>
-      <div class="tags" id="gim"></div>
-      <p id="qTip" style="margin:6px 0"></p>
-      <p class="dim" id="qBoss"></p>
-    </section>
-
-
-    <section class="card" aria-label="設定">
-      <details>
-        <summary>判定の設定（上級者向け）</summary>
-        <div class="rl"><span>盤面の縦横比</span><input type="range" id="sA" min="1.08" max="1.2" step="0.001"><output id="sAv"></output></div>
-        <div class="rl"><span>自キャラ判定</span><input type="range" id="sBr" min="0.03" max="0.07" step="0.0005"><output id="sBrv"></output></div>
-        <div class="rl"><span>敵の判定倍率</span><input type="range" id="sEs" min="0.8" max="1.2" step="0.01"><output id="sEsv"></output></div>
-        <div class="rl"><span>ブレの強さ</span><input type="range" id="sJ" min="0.5" max="2.5" step="0.1"><output id="sJv"></output></div>
-        <p class="dim">縦横比 1.125（8:9）は実機スクショとブロックの並び（縦 9 マス）から、自キャラ判定 0.048（盤面の横幅＝1）は攻略動画でキャラが壁に跳ね返る瞬間の位置から求めた値です（誤差 ±0.0015 程度）。敵の判定は円として扱い、弱点は本体から少し出っ張った小さな円として計算します。</p>
-        <button class="btn" id="resetAll">全ステージの編集と設定を消す</button>
-      </details>
-    </section>
-
     <footer class="card">
-      <p style="margin:0 0 6px"><b>この道具の限界</b>：ブロック・パネル・地雷・減速床の位置は、2人の配信者の攻略動画（1080p）と実機スクショからテンプレート照合で測り、動画どうしで突き合わせました（ずれは盤面の横幅の 0.5% 程度）。敵の位置は同じ動画から目盛りで読んだ値（ずれ 1% 程度）、敵の大きさは見た目からの推定です。ボスや雑魚は動くので、実戦ではスクショ重ねか編集モードで合わせてください。スクショから読むキャラの位置は「1st〜4th」の文字から求めます（ずれは盤面の横幅の 0.3% 程度）。文字が敵やエフェクトに隠れていると読めないので、その時はドラッグで合わせてください。イレバン予測は「本当の判定のわずかなズレ」を何十通りも試して、軌道が割れる場所を出しています。公式の数値ではありません。</p>
-      <p style="margin:0 0 6px">参考動画：わらしー氏の各マップ解説（<a href="https://www.youtube.com/watch?v=U0SIjS6TNJs">エリュシオン</a>・<a href="https://www.youtube.com/watch?v=6fFujCU7Itw">カリ・ユガ</a>・<a href="https://www.youtube.com/watch?v=3rq7JzvhhTA">ディエス・イレ</a>・<a href="https://www.youtube.com/watch?v=oorKd0iysCY">アガルタ</a>・<a href="https://www.youtube.com/watch?v=JWI5HLoUnPM">ドーヴァーオーズ</a>）、ちょこ氏の初見攻略（<a href="https://www.youtube.com/watch?v=uK1C6LM9VW8">エリュシオン</a>・<a href="https://www.youtube.com/watch?v=dVNbfe6Zulw">カリ・ユガ</a>・<a href="https://www.youtube.com/watch?v=ZYS5VadQEYM">ディエス・イレ</a>・<a href="https://www.youtube.com/watch?v=3m6jz5JKU8Q">アガルタ</a>・<a href="https://www.youtube.com/watch?v=cOpZSgBkj3c">ドーヴァーオーズ</a>）。</p>
-      <p style="margin:0">参考：GameWith 攻略記事（<a href="https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/590376">エリュシオン</a>・<a href="https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/590377">カリ・ユガ</a>・<a href="https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/590378">ディエス・イレ</a>・<a href="https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/590379">アガルタ</a>・<a href="https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/590380">ドーヴァーオーズ</a>）、<a href="https://www.monster-strike.com/news/20261126_1.html">公式のお知らせ</a>。モンスターストライクは株式会社MIXIの商標です。このページは個人の非公式ツールです。</p>
-      <p class="verline">バージョン <b class="ver">v9</b>（<span class="verdate">2026-12-09</span> 更新）。新しい版が出ると、開き直した時に自動で入れ替わります。</p>
+      <p style="margin:0 0 6px"><b>計算のしかた</b>：跳ね返りは<b>壁だけ</b>で計算します（敵・ブロック・ワープ・パネルでは曲がりません。アンチブロック・アンチワープの貫通キャラなら、この線のとおりに進みます）。玉の判定の半径は盤面の横幅の 4.8%、盤面の縦横比は 1.125（8:9）で、どちらも攻略動画で壁に跳ね返る瞬間と実機スクショから測った値です（誤差は盤面の横幅の 0.2% 程度）。キャラの位置は「1st〜4th」の文字の真下 5.1% を玉の中心として読みます。</p>
+      <p style="margin:0">モンスターストライクは株式会社MIXIの商標です。このページは個人の非公式ツールです。</p>
+      <p class="verline">バージョン <b class="ver">v10</b>（<span class="verdate">2026-12-11</span> 更新）。新しい版が出ると、開き直した時に自動で入れ替わります。</p>
     </footer>
   </div>
 </main>
 
-<script id="core">
-/* ---------- データ（測った座標：旧座標系。読み込み時に盤面座標へ変換） ---------- */
-const en=(n,x,y,r,o={})=>({k:'enemy',n,x,y,r,...o});
-const bk=(x,y,kara)=>({k:'block',x,y,w:.128,h:.128,kara:!!kara});
-const bRow=(y,xs,kara)=>xs.map(x=>bk(x,y,kara));
-const bCol=(x,ys,kara)=>ys.map(y=>bk(x,y,kara));
-// fc:1 のステージ：iPhone 実機スクショから盤面座標（横幅＝1、上の壁＝0）で直接測った値
-const fb=(x,y,kara)=>({k:'block',x,y,w:.122,h:.122,kara:!!kara});
-const fRow=(y,xs,kara)=>xs.map(x=>fb(x,y,kara));
-const fCol=(x,ys,kara)=>ys.map(y=>fb(x,y,kara));
-// fc:2 のステージ：YouTube の攻略動画（1080p）と実機スクショのブロックをテンプレート照合で検出して実測。ブロックは 0.125 間隔で敷き詰められているので判定も 0.125 四方
-const vb=(x,y,kara)=>({k:'block',x,y,w:.125,h:.125,kara:!!kara,f:1});
-// 盤面座標で書いた敵・ギミック（古い推定座標のステージに混ぜて使う）
-const fen=(n,x,y,r,o={})=>en(n,x,y,r,{...o,f:1});
-const fmany=(k,list)=>list.map(p=>({...z(k,p[0],p[1],p[2]),f:1}));
-const vRow=(y,xs,kara)=>xs.map(x=>vb(x,y,kara));
-const vCol=(x,ys,kara)=>ys.map(y=>vb(x,y,kara));
-const vGrid=(xs,ys,kara)=>ys.flatMap(y=>xs.map(x=>vb(x,y,kara)));
-const z=(k,x,y,v)=>({k,x,y,...(v?{v}:{})});
-const many=(k,list)=>list.map(p=>z(k,p[0],p[1],p[2]));
-
-const QUESTS=[
-{id:'e',floor:6,name:'エリュシオン',full:'エリュシオンの星墓',c:'#b07bff',type:'r',ab:true,aw:false,
- need:['闇属性','反射','MS（地雷）','AB（ブロック）','反風'],
- gim:['地雷','ブロック','感染ウイルスウィンド','貫通制限','リミットパワーウォール','撃種変化パネル','内部弱点','カチりん相互蘇生','クロスドクロ','毒'],
- tip:'壁にふれるたびに攻撃力アップ（青→黄→赤→黒。黒にふれると全部の壁が黒になり、以降は上がらない）。中ボスとボスは地雷ダメージがアップしているので、地雷を拾ってから弱点へ。',
- boss:'ボスの攻撃：上 毎ターン気弾／右 割合19%／左 毒メテオ／下 8ターン目に即死級の落雷。',
- src:590376,
- stages:[
- {id:'s1',fc:2,dv:2,label:'ステ1',steps:['左のカチりん2体を同時処理（縦に並んだ2体が蘇生ペア）','右のカチりん2体を同時処理','地雷を持って中ボスの弱点を攻撃'],tip:'壁2ふれだと火力不足になりがち。上の角→下の壁の壁3ふれで2体の間に挟まるのが安定。',
-  objs:[en('カチりん',.072,.612,.066,{tag:'左ペア'}),en('カチりん',.072,.852,.066,{tag:'左ペア'}),en('カチりん',.924,.612,.066,{tag:'右ペア'}),en('カチりん',.924,.852,.066,{tag:'右ペア'}),en('中ボス',.49,.21,.27,{role:'m',g:1,wk:[[.62,.163]]}),...vGrid([.25,.375,.5,.625,.75],[.057,.182,.307,.432]),...vCol(.5,[.634,.886]),...vRow(.76,[0,.125,.25,.375,.5,.625,.75,.875,1])]},
- {id:'s1x',fc:2,dv:2,label:'ステ1 ドクロ後',steps:['地雷を持って中ボスの弱点を攻撃','右上と左上の角をループするルートが理想'],tip:'弱点が下の角寄りに出た時は、下の壁＋上の角の壁3ふれで確実に削る。',
-  objs:[en('中ボス',.49,.21,.27,{role:'m',wk:[[.67,.144]]}),...many('mine',[[.278,.596],[.719,.596],[.5,.73],[.278,.842],[.719,.842]]),...vGrid([.25,.375,.5,.625,.75],[.057,.182,.307,.432]),...vCol(.5,[.634,.886]),...vRow(.76,[0,.125,.25,.375,.5,.625,.75,.875,1])]},
- {id:'s2',fc:2,dv:2,label:'ステ2',steps:['ナーガを1体ずつ処理（回復・蘇生なし）','壁2ふれでナーガと壁の間に入り込む','クロスドクロ後はゴースト2体を同時処理'],tip:'ナーガは弱点を確実に殴る。',
-  objs:[en('ナーガ',.17,.26,.085,{wk:[[.17,.2]]}),en('ナーガ',.84,.84,.085,{wk:[[.84,.78]]}),en('中央の敵',.5,.55,.07),en('ゴースト',.88,.09,.1),en('ゴースト',.07,1.0,.1),...vCol(.5,[.088,.213,.338,.463,.588,.713,.838]),...vRow(.29,[.094,.219,.344,.656,.781,.906]),...vRow(.977,[.0625,.1875,.3125,.4375,.5625,.6875,.8125,.9375])]},
- {id:'s2x',fc:2,dv:2,label:'ステ2 ドクロ後',steps:['ゴースト2体は相互蘇生 → 同時処理','地雷をなぞるようにグルグル回り、上下左右の壁にふれてから2体の弱点へ'],tip:'ゴーストに火力を出すには地雷を弱点に当てるのが必須。',
-  objs:[en('ゴースト',.09,1.0,.1,{wk:[[.2,1.0]]}),en('ゴースト',.885,1.0,.1,{wk:[[.79,1.0]]}),en('中央の敵',.5,.55,.07),...many('mine',[[.5,.253],[.144,.551],[.86,.551],[.5,.827]]),...vCol(.5,[.088,.213,.338,.463,.588,.713,.838]),...vRow(.29,[.094,.219,.344,.656,.781,.906]),...vRow(.977,[.0625,.1875,.3125,.4375,.5625,.6875,.8125,.9375])]},
- {id:'s3',fc:2,dv:2,label:'ステ3',steps:['上のカチりん2体を同時処理','下のカチりん2体を同時処理','撃種変化パネルは2枚か4枚踏んで、反射の状態で挟まる'],tip:'縦軸で薄めに入り込むか、斜めに挟まる。中ボスは貫通で削るのでSSはカチりん処理に使ってもよい。',
-  objs:[en('カチりん',.61,.08,.065,{tag:'上ペア'}),en('カチりん',.61,.335,.065,{tag:'上ペア'}),en('カチりん',.36,.805,.065,{tag:'下ペア'}),en('カチりん',.36,1.06,.065,{tag:'下ペア'}),en('中ボス',.5,.57,.17,{role:'m',g:1}),...many('panel',[[.84,.171],[.22,.365],[.78,.76],[.16,.954]]),...vCol(.438,[.134,.259,.384,.509,.636,.758,.883,1.008]),...vCol(.562,[.134,.259,.384,.509,.636,.758,.883,1.008]),...vRow(.509,[.063,.188,.313,.687,.812,.937]),...vRow(.636,[.063,.188,.313,.687,.812,.937])]},
- {id:'s3x',fc:2,dv:2,label:'ステ3 ドクロ後',steps:['地雷を2個以上持つ','近い角に撃ち出して貫通化 → 反対の角で反射化 → また貫通化','貫通の状態で中ボスの内部弱点へ'],tip:'パネル2枚目のあとに中ボスで反射して3枚目を踏むか、中ボスを避けて3枚目を踏むかは配置次第。',
-  objs:[en('中ボス',.5,.57,.17,{role:'m',wi:[[.49,.56]]}),...many('mine',[[.219,.083],[.07,.2],[.674,.283],[.316,.827],[.913,.925],[.779,1.03]]),...many('panel',[[.84,.171],[.22,.365],[.78,.76],[.16,.954]]),...vCol(.438,[.134,.259,.384,.509,.636,.758,.883,1.008]),...vCol(.562,[.134,.259,.384,.509,.636,.758,.883,1.008]),...vRow(.509,[.063,.188,.313,.687,.812,.937]),...vRow(.636,[.063,.188,.313,.687,.812,.937])]},
- {id:'b1',fc:2,dv:2,label:'ボス1',steps:['ナーガ4体を倒す（蘇生なし）','2体の間に挟まると火力が出しやすい','壁2〜3ふれ以上してから間を狙う'],tip:'4体倒すとクロスドクロでボスが実体化。',
-  objs:[en('ナーガ',.05,.46,.085),en('ナーガ',.323,.46,.085),en('ナーガ',.689,.46,.085),en('ナーガ',.957,.46,.085),en('エリュシオン',.5,.84,.22,{role:'b',g:1}),...many('panel',[[.12,.11],[.5,.47],[.88,.11]]),...vRow(.274,[.125,.25,.375,.5,.625,.75,.875]),...vRow(.711,[.078,.203,.797,.922]),...vGrid([.375,.5,.625],[.711,.836,.961])]},
- {id:'b1x',fc:2,dv:2,label:'ボス1 ドクロ後',steps:['地雷を2個以上持つ','薄めの縦軸。下の壁を経由したら中央パネルで反射化','反対側で貫通化し、戻ってくる角度で内部弱点へ'],tip:'下の壁は左右1回ずつしかふれられない配置。',
-  objs:[en('エリュシオン',.5,.84,.22,{role:'b',wi:[[.5,.8]]}),...many('mine',[[.5,.253],[.07,.7],[.913,.7],[.219,.872],[.778,.872],[.5,1.044]]),...many('panel',[[.12,.11],[.5,.47],[.88,.11]]),...vRow(.274,[.125,.25,.375,.5,.625,.75,.875]),...vRow(.711,[.078,.203,.797,.922]),...vGrid([.375,.5,.625],[.711,.836,.961])]},
- {id:'b2',fc:2,dv:2,label:'ボス2',steps:['縦並びのカチりんを2体ずつ同時処理（左上・中央・右下）','火力があれば壁2ふれで挟まって倒せる'],tip:'配置が悪くルートが読めない時は、壁3ふれ以上を最優先で斜めに。',
-  objs:[en('カチりん',.077,.081,.065,{tag:'左上'}),en('カチりん',.077,.313,.065,{tag:'左上'}),en('カチりん',.353,.559,.065,{tag:'中央'}),en('カチりん',.6,.559,.065,{tag:'中央'}),en('カチりん',.913,.798,.065,{tag:'右下'}),en('カチりん',.913,1.021,.065,{tag:'右下'}),en('エリュシオン',.75,.2,.2,{role:'b',g:1}),...vCol(.546,[.072,.197,.326,.852,.977]),...vGrid([.172,.296,.421,.546,.671],[.462,.588,.716])]},
- {id:'b2x',fc:2,dv:2,label:'ボス2 ドクロ後',steps:['ボスが左側中央に移動して実体化','壁4〜5ふれ以上＋地雷を持って弱点をピンポイントで','左側の角に撃ち出し、地雷をなぞって弱点に着地'],tip:'ルルネーヴェαのSS（味方にガイド付与）があると狙いやすい。',
-  objs:[en('エリュシオン',.27,.58,.19,{role:'b',wk:[[.21,.46]]}),...many('mine',[[.308,.2],[.831,.566],[.308,.924]]),...vCol(.546,[.072,.197,.326,.852,.977]),...vGrid([.172,.296,.421,.546,.671],[.462,.588,.716])]},
- {id:'b3',fc:2,dv:2,label:'ボス3',steps:['中央のカチりん2体を同時処理','ナーガの弱点と壁の間に挟まって倒す','ゴースト2体を同時処理（相互蘇生）'],tip:'ボス削りにはSSを使わないので、自強化SSは雑魚処理で使ってよい。守護獣の遅延も有効。',
-  objs:[en('カチりん',.488,.447,.065),en('カチりん',.488,.7,.065),en('ナーガ',.8,.2,.085,{wk:[[.8,.14]]}),en('ゴースト',.25,.08,.1),en('ゴースト',.72,1.0,.1),en('エリュシオン',.22,.85,.2,{role:'b',g:1}),...many('panel',[[.5,.09],[.115,.566],[.875,.566],[.5,1.0]]),...vGrid([.063,.188],[.057,.182,.307,.432]),...vGrid([.656,.781,.906],[.118,.244,.37]),...vGrid([.109,.234,.359],[.727,.852,.977]),...vGrid([.812,.937],[.727,.852,.977])]},
- {id:'b3x',fc:2,dv:2,label:'ボス3 ドクロ後',steps:['地雷を2個持った状態で','ひし形を描く収束発散ルートで複数の壁を経由','最後にボスの弱点へ着地'],tip:'',
-  objs:[en('エリュシオン',.24,.84,.2,{role:'b',wi:[[.27,.83]]}),...many('mine',[[.167,.41],[.383,.305],[.488,.559],[.689,.238],[.71,.559],[.681,.797]]),...many('panel',[[.5,.09],[.115,.566],[.875,.566],[.5,1.0]]),...vGrid([.063,.188],[.057,.182,.307,.432]),...vGrid([.656,.781,.906],[.118,.244,.37]),...vGrid([.109,.234,.359],[.727,.852,.977]),...vGrid([.812,.937],[.727,.852,.977])]}
- ]},
-{id:'k',floor:7,name:'カリ・ユガ',full:'カリ・ユガの星墓',c:'#4fd67f',type:'r',ab:false,aw:false,
- need:['木属性','AGB（重力）','ADW（ダメージウォール）','反減速床'],
- gim:['重力バリア','ダメージウォール','減速床','ブロック','からくりブロック','ディレクションガード','撃種変化パネル','剣パネル','ビットン','透明化','ヤディア相互蘇生','伝染霧'],
- tip:'ディレクションガードは撃ち出した向き（左右）の側に出て、その側からはダメージ0。挟まる時は最後が反射になるようにパネルの枚数を調整、内部弱点は貫通で。',
- boss:'ボスの攻撃：左上 毎ターン感染霧／右下 5ターン気弾／左下 3ターン移動（ボス3）／右上 初回10ターン即死級の落雷。',
- src:590377,
- stages:[
- {id:'s1',fc:1,dv:2,label:'ステ1',steps:['左下に弾き、右下のパネルを経由して左のクラーケンとビットンの間に挟まる','2手目は逆向き（右下）に弾いて右のクラーケン','九龍貴人は貫通状態で内部弱点を攻撃'],tip:'クラーケンはガードの無い側（中央のビットン側）で挟まる必要がある。',
-  objs:[en('九龍貴人',.26,.146,.114,{role:'m',wi:[[.26,.118]]}),en('九龍貴人',.735,.146,.114,{role:'m',wi:[[.736,.118]]}),en('クラーケン',.282,.511,.07,{dg:1}),en('クラーケン',.702,.511,.07,{dg:1}),en('ビットン',.498,.522,.055,{tag:'無敵'}),...many('panel',[[.498,.102],[.105,.865],[.896,.865]]),...many('slow',[[.066,.511],[.935,.511],[.315,.854],[.498,.854],[.686,.854]]),vb(.25,.384),vb(.75,.384),...vRow(.385,[.375,.5,.625],1),...vRow(.651,[.375,.5,.625],1)]},
- {id:'s1x',dv:2,label:'ステ1 ドクロ後',steps:['九龍貴人は内部弱点：パネルで貫通になってから弱点へ','右側の九龍貴人の方が即死攻撃が早いので優先'],tip:'',
-  objs:[en('九龍貴人',.23,.13,.12,{role:'m',wi:[[.24,.1]]}),en('九龍貴人',.77,.13,.12,{role:'m',wi:[[.73,.1]]}),en('ビットン',.5,1.08,.055,{tag:'無敵'}),...many('slow',[[.05,.5],[.95,.5],[.3,.82],[.5,.82],[.7,.82]]),vb(.25,.384),vb(.75,.384),...vRow(.385,[.375,.5,.625],1),...vRow(.651,[.375,.5,.625],1),...fmany('panel',[[.498,.102],[.105,.865],[.896,.865]])]},
- {id:'s2',dv:2,label:'ステ2',steps:['上のパネルを踏み、右上・左上で反射化してクラーケンと壁の間に挟まる','右上を倒すなら左向き、左上なら右向きに撃ち出す（ガード対策）','隣り合ったヤディアを2体同時に'],tip:'',
-  objs:[en('クラーケン',.12,.03,.07,{dg:1}),en('クラーケン',.88,.03,.07,{dg:1}),...many('slow',[[.27,.07],[.62,.07],[.06,.38],[.94,.38],[.25,.53],[.71,.53],[.5,.37],[.5,.71],[.5,1.06]]),fen('ヤディア',.07,.87,.086,{wi:[[.07,.87]],tag:'ペアA'}),fen('ヤディア',.263,.87,.086,{wi:[[.263,.87]],tag:'ペアA'}),fen('ヤディア',.704,.87,.086,{wi:[[.704,.87]],tag:'ペアB'}),fen('ヤディア',.9,.87,.086,{wi:[[.9,.87]],tag:'ペアB'}),vb(.11,.212,1),vb(.89,.212,1),...vRow(.867,[.438,.562]),...fmany('panel',[[.5,.18]]),...many('panel',[[.22,1.12],[.76,1.12]])]},
- {id:'s2x',dv:2,label:'ステ2 ドクロ後',steps:['ヤディアは隣同士が相互蘇生','上向きに弾き、上のパネルで貫通 → 内部弱点の敵を倒す','下のパネルで反射 → もう片方をカンカン'],tip:'',
-  objs:[...many('slow',[[.27,.07],[.62,.07],[.06,.38],[.94,.38],[.25,.53],[.71,.53],[.5,.37],[.5,.71],[.5,1.06]]),fen('ヤディア',.07,.87,.086,{wi:[[.07,.87]],tag:'ペアA'}),fen('ヤディア',.263,.87,.086,{wi:[[.263,.87]],tag:'ペアA'}),fen('ヤディア',.704,.87,.086,{wi:[[.704,.87]],tag:'ペアB'}),fen('ヤディア',.9,.87,.086,{wi:[[.9,.87]],tag:'ペアB'}),vb(.11,.212,1),vb(.89,.212,1),...vRow(.867,[.438,.562]),...fmany('panel',[[.5,.18]]),...many('panel',[[.22,1.12],[.76,1.12]])]},
- {id:'s3',fc:2,dv:2,label:'ステ3',steps:['剣パネルを1〜2枚踏みつつヤディアを倒す','ヤディアは1体で2体を蘇生 → 最低3体同時','貫通状態で内部弱点を削る'],tip:'',
-  objs:[en('ヤディア',.196,.376,.095,{wi:[[.196,.376]]}),en('ヤディア',.805,.376,.095,{wi:[[.805,.376]]}),en('ヤディア',.236,.816,.095,{wi:[[.236,.816]]}),en('ヤディア',.765,.816,.095,{wi:[[.765,.816]]}),en('中ボス',.5,.367,.143,{role:'m',g:1,dg:1}),en('ギャラクシー',.48,.058,.067),en('ギャラクシー',.48,1.076,.067),...many('sword',[[.25,.204],[.5,.345],[.064,.6],[.936,.6],[.5,.827],[.749,.967]]),...many('panel',[[.801,.158],[.271,.999]]),...many('slow',[[.33,.584],[.67,.584],[.907,.07],[.093,1.064],[.907,1.064]])]},
- {id:'s3x',fc:2,dv:2,label:'ステ3 雑魚処理後',steps:['剣パネルを複数踏む','ギャラクシーと中ボスの間に挟まる','中ボスはガード持ち：挟まる側にガードが無い向きで撃つ'],tip:'',
-  objs:[en('中ボス',.5,.339,.162,{role:'m',dg:1}),en('ギャラクシー',.5,.058,.067),en('ギャラクシー',.5,1.076,.067),...many('sword',[[.25,.204],[.5,.345],[.064,.6],[.936,.6],[.5,.827],[.749,.967]]),...many('panel',[[.801,.158],[.271,.999]]),...many('slow',[[.33,.584],[.67,.584],[.907,.07],[.093,1.064],[.907,1.064]])]},
- {id:'b1',dv:2,label:'ボス1',steps:['中央右のパネルを踏み、右上・右下でクラーケンと壁の間に挟まる','九龍貴人はパネルで貫通 → 剣パネルを複数踏んでから','横軸でブロックとからくりブロックの間を往復すると効率的'],tip:'',
-  objs:[en('クラーケン',.95,.15,.07,{dg:1}),en('クラーケン',.95,.97,.07,{dg:1}),en('九龍貴人',.55,.08,.12,{role:'m',wi:[[.55,.05]]}),en('九龍貴人',.55,1.04,.12,{role:'m',wi:[[.55,1]]}),en('カリ・ユガ',.1,.55,.15,{role:'b',g:1}),...many('slow',[[.06,.3],[.2,.3],[.39,.55],[.58,.55],[.06,.75],[.2,.75],[.97,.37],[.97,.72]]),...vGrid([.047,.172,.296],[.077,.202]),...vGrid([.047,.172,.296],[.914,1.039]),...vCol(.811,[.008,.133,.961,1.086],1),...fmany('sword',[[.81,.3],[.346,.424],[.346,.7],[.808,.805],[.947,.544]]),...fmany('panel',[[.547,.33],[.532,.805],[.77,.566]])]},
- {id:'b1x',dv:2,label:'ボス1 ドクロ後',steps:['縦軸で剣パネルを多く踏む','反射状態でガードの無い側に入り込み、ブロックとの間でカンカン'],tip:'パネル調整が難しければ反射タイプのSSも有り。',
-  objs:[en('カリ・ユガ',.09,.55,.13,{role:'b',dg:1}),...many('slow',[[.06,.3],[.2,.3],[.39,.55],[.58,.55],[.06,.75],[.2,.75],[.97,.37],[.97,.72]]),...vGrid([.047,.172,.296],[.077,.202]),...vGrid([.047,.172,.296],[.914,1.039]),...vCol(.811,[.008,.133,.961,1.086],1),...fmany('sword',[[.81,.3],[.346,.424],[.346,.7],[.808,.805],[.947,.544]]),...fmany('panel',[[.547,.33],[.532,.805],[.77,.566]])]},
- {id:'b2',fc:2,dv:2,label:'ボス2',steps:['クラーケン3体を、それぞれギャラクシーとの間に挟まって倒す','剣パネルを1〜2枚踏んでから挟まる','右攻撃が即死の白爆発なので、ターンの短い右上から'],tip:'',
-  objs:[en('クラーケン',.244,.28,.067,{dg:1}),en('クラーケン',.681,.247,.067,{dg:1}),en('クラーケン',.332,.912,.067,{dg:1}),en('ギャラクシー',.235,.053,.067),en('ギャラクシー',.914,.247,.067),en('ギャラクシー',.069,.912,.067),en('カリ・ユガ',.89,.575,.143,{role:'b',g:1}),...many('sword',[[.671,.08],[.375,.453],[.624,.453],[.375,.702],[.624,.702],[.329,1.085]]),...many('slow',[[.472,.13],[.236,.573],[.708,.573],[.472,.98],[.863,1.037]])]},
- {id:'b2x',fc:2,dv:2,label:'ボス2 ドクロ後',steps:['毎ターン、ボスの上下のギャラクシーどちらかが蘇生','剣パネルを踏みつつボスとギャラクシーの間に挟まる','ガードが挟まる側に出ない向きで撃つ'],tip:'',
-  objs:[en('カリ・ユガ',.875,.59,.143,{role:'b',dg:1}),en('ギャラクシー',.907,.255,.067),en('ギャラクシー',.9,.915,.067),...many('sword',[[.063,.312],[.375,.453],[.624,.453],[.375,.702],[.624,.702],[.329,1.085]]),...many('slow',[[.472,.13],[.236,.573],[.708,.573],[.472,.98],[.863,1.037]])]},
- {id:'b3',dv:2,label:'ボス3',steps:['クラーケンは横軸でパネルを踏み、ビットンとの間に挟まる','ヤディアはLB持ち2体と無し2体がペア','上のヤディアを貫通で倒しつつ、中央のヤディア1体を反射でカンカン（ガードの無い側）'],tip:'',
-  objs:[en('クラーケン',.08,.08,.07,{dg:1}),en('クラーケン',.93,.08,.07,{dg:1}),en('ヤディア',.27,.06,.09,{wi:[[.27,.06]],tag:'LB'}),en('ヤディア',.72,.06,.09,{wi:[[.72,.06]],tag:'LB'}),en('ヤディア',.5,.68,.09,{dg:1}),en('ヤディア',.5,.95,.09,{dg:1}),en('ビットン',.5,.07,.05,{tag:'無敵'}),en('カリ・ユガ',.5,.29,.15,{role:'b',g:1}),...many('sword',[[.12,.6],[.88,.6],[.12,1.02],[.88,1.02]]),...many('panel',[[.1,.3],[.9,.3],[.3,1.12],[.7,1.12]]),...many('slow',[[.05,.47],[.3,.47],[.68,.47],[.95,.47],[.05,.78],[.95,.78]]),...vRow(.236,[.374,.5,.626],1),...vRow(.36,[.374,.5,.626],1),vb(.5,.513,1),vb(.5,1.1,1)]},
- {id:'b3x',dv:2,label:'ボス3 ドクロ後',steps:['剣パネルを多く踏みながら壁との間でカンカン','ボスは3ターンごとに左下 → 右下 → 上へ移動','左下・右下にいる時は横軸、上にいる時は縦軸で狭い所をカンカン'],tip:'',
-  objs:[en('カリ・ユガ',.18,.82,.15,{role:'b',dg:1}),...many('sword',[[.1,.08],[.9,.08],[.12,.6],[.88,.6],[.5,.75],[.12,1.02],[.88,1.02]]),...many('panel',[[.1,.3],[.9,.3],[.3,1.12],[.68,1.12]]),...many('slow',[[.05,.47],[.3,.47],[.68,.47],[.95,.47],[.05,.78],[.95,.78]]),...vRow(.236,[.374,.5,.626],1),...vRow(.36,[.374,.5,.626],1),vb(.5,.513,1),vb(.5,1.1,1)]}
- ]},
-{id:'d',floor:8,name:'ディエス・イレ',full:'ディエス・イレの星墓',c:'#55aaff',type:'p',ab:true,aw:true,
- need:['水属性','貫通','AW（ワープ）','AB（ブロック）','反風'],
- gim:['ワープ','ブロック','感染ウイルスウィンド','反射制限','ダメージリンク','ビジョンベース','バルーンのドクロ','ぷよリン（ボス回復ゲージ）','ゾンビ蘇生','SS遅延'],
- tip:'ふれた敵同士でダメージを分け合う（ダメージリンク）。弱点のない敵には通りにくいので、倒したい敵とスルトにふれてから、ビジョンベースの分身をスルトの弱点へ。分身は「踏んだ時の進行方向」へ「踏んでいない他のベース」から出る（1ターン1回）。',
- boss:'ボスの攻撃：上 初回2ターン毒メテオ／右下 移動爆発／左下 3ターン ロックオンレーザー／中央 初回8ターン即死級の落雷。',
- src:590378,
- stages:[
- {id:'s1',fc:1,dv:2,label:'ステ1',steps:['ハンシャインにふれる','スルトにふれてダメージリンク','ビジョンベースを踏み、分身をスルトの弱点へ'],tip:'リンクしていないスルトに分身を当てても他の敵は倒せない。必ずふれてから。',
-  objs:[en('ハンシャイン',.26,.074,.085),en('ハンシャイン',.758,.074,.085),en('ハンシャイン',.509,.29,.085),en('ハンシャイン',.111,.384,.085),en('ハンシャイン',.896,.384,.085),en('ハンシャイン',.509,.588,.085),en('スルト',.083,.743,.1,{wi:[[.061,.732]]}),en('スルト',.918,.743,.1,{wi:[[.868,.732]]}),...many('base',[[.498,.08],[.498,.793]]),...many('warp',[[.326,.279],[.669,.279],[.205,.522],[.796,.522],[.326,.799],[.669,.799],[.122,.953],[.487,.981],[.813,.953]]),...vRow(.619,[.375,.625]),...vGrid([.063,.189,.811,.937],[.684,.809])]},
- {id:'s2',fc:1,dv:2,label:'ステ2',steps:['ゾンビを倒す（ハンシャインを蘇生する）','ハンシャイン2体を倒す','中ボスとスルト1体にふれ、そのスルトに分身を当てる'],tip:'難しければ縦軸でスルト2体と中ボスにふれるルートでも十分削れる。',
-  objs:[en('ハンシャイン',.498,.096,.085),en('ハンシャイン',.498,1.0,.085),en('ゾンビ',.885,.561,.08),en('スルト',.879,.218,.1,{wi:[[.857,.218]]}),en('スルト',.879,.909,.1,{wi:[[.857,.909]]}),en('中ボス',.243,.566,.17,{role:'m'}),...many('base',[[.232,.24],[.232,.893]]),...many('warp',[[.514,.24],[.514,.411],[.835,.113],[.835,.395],[.514,.699],[.514,.854],[.835,.732],[.835,1.059]]),...vCol(.375,[.134,.259,.386,.758,.885,1.012]),...vCol(.671,[.134,.259,.384,.509,.634,.76,.885,1.012]),...vRow(.571,[.046,.172,.296,.421,.546,.796,.922])]},
- {id:'s3',dv:2,label:'ステ3',steps:['バルーン雑魚を倒す（ドクロで中ボスがそのターンだけ防御ダウン）','ベースを踏んで分身を中ボスの弱点へ（中ボスにはふれない）','ぷよリンのゲージは毎ターン直殴り1回で削る'],tip:'中ボス（ムラマサ）は自分に弱点を持つので、リンクさせずに分身で攻撃した方がダメージが伸びる。',
-  objs:[en('バルーン',.28,.3,.08),en('バルーン',.73,.27,.08),en('バルーン',.75,.85,.08),en('ぷよリン',.12,.58,.09),en('ぷよリン',.6,.98,.09),en('ムラマサ',.18,.92,.15,{role:'m',wk:[[.17,.99]]}),...many('base',[[.5,.13],[.9,.57]]),...many('warp',[[.07,.07],[.92,.1],[.25,.47],[.52,.47],[.07,.75],[.53,.76],[.38,1.05],[.92,1.05]]),...vRow(.322,[.065,.188,.313,.438,.562,.687,.812,.937]),...vCol(.687,[.072,.197,.446,.571,.821,.946]),vb(.328,.031),vb(.328,.156),vb(.843,.758)]},
- {id:'b1',dv:2,label:'ボス1',steps:['ゾンビ2体を同時に','ハンシャイン2体','ボスとスルトにふれて、スルトの弱点に分身'],tip:'縦軸の右流れで右上のベースを踏むか、横下がりで左下のベースを踏むとスルトの弱点に2回当てやすい。',
-  objs:[en('ハンシャイン',.13,.17,.09),en('ハンシャイン',.92,1.08,.09),en('ディエス・イレ',.38,.37,.2,{role:'b'}),en('ゾンビ',.91,.53,.08),en('ゾンビ',.4,1.05,.08),en('スルト',.7,.85,.1,{wi:[[.72,.82]]}),...many('base',[[.77,.22],[.2,.75]]),...many('warp',[[.66,.08],[.66,.29],[.91,.3],[.08,.6],[.3,.61],[.08,.85],[.3,.85]]),...vRow(.478,[.14,.265,.39,.515,.64,.766,.891]),...vCol(.484,[.072,.197,.322,.634,.76,.885,1.015]),...vGrid([.656,.781],[.79,.921])]},
- {id:'b2',dv:2,label:'ボス2',steps:['バルーンのドクロを発動させる','ボスに分身を当てる（中央のバルーンを倒しつつ縦軸で左へ流れる）','ぷよリンのゲージは毎ターン削る'],tip:'ボス2はボス自身に弱点がありスルトがいない。リンクさせない方が伸びる。',
-  objs:[en('ディエス・イレ',.88,.62,.2,{role:'b',wk:[[.78,.56]]}),en('バルーン',.55,.08,.08),en('バルーン',.1,.6,.08),en('バルーン',.45,.6,.08),en('バルーン',.53,1.1,.08),en('ぷよリン',.7,.31,.09),en('ぷよリン',.28,.6,.09),en('ぷよリン',.7,.92,.09),...many('base',[[.2,.33],[.2,.79]]),...many('warp',[[.07,.07],[.25,.15],[.53,.28],[.93,.07],[.53,.85],[.07,1.05],[.93,1.05]]),...vCol(.406,[.134,.259,.384,.509,.634,.759,.884,1.01]),...vCol(.781,[.134,.259,.384,.509,.634,.759,.884,1.01]),...vRow(.555,[.031,.156,.282,.531,.656,.906])]},
- {id:'b3',dv:2,label:'ボス3',steps:['ゾンビ2体 → ハンシャイン2体','バルーンを倒す（スルトの防御ダウン）','ボスとスルトにふれ、分身でスルトの弱点'],tip:'ルートが非常に難しいので、ロキシーなど割合SSを使い切るのが確実。',
-  objs:[en('ハンシャイン',.5,.12,.09),en('ハンシャイン',.5,.55,.09),en('スルト',.5,.33,.1,{wi:[[.5,.29]]}),en('ゾンビ',.08,.72,.08),en('ゾンビ',.92,.72,.08),en('ディエス・イレ',.5,.95,.2,{role:'b'}),en('バルーン',.2,1.06,.08),en('バルーン',.8,1.06,.08),...many('base',[[.18,.2],[.82,.2]]),...many('warp',[[.1,.55],[.28,.55],[.72,.55],[.9,.55],[.22,.84],[.78,.84],[.06,.95],[.94,.95]]),...vCol(.438,[.088,.213,.338,.463,.588]),...vCol(.562,[.088,.213,.338,.463,.588]),...vRow(.384,[.065,.188,.313,.687,.812,.937]),...vRow(.711,[.065,.188,.313,.438,.562,.687,.812,.937])]}
- ]},
-{id:'a',floor:9,name:'アガルタ',full:'アガルタの星墓',c:'#ffd84a',type:'p',ab:false,aw:false,
- need:['光属性','貫通','MS（地雷）','反減速壁','反減速床'],
- gim:['地雷','減速壁','減速床','ハートなし','収束弱点','フォトン','天使（HW展開）','SS遅延','毒'],
- tip:'収束弱点：ふれた弱点は消え、残りが青→黄→赤と倍率アップ。赤にふれると全部消えるので、赤は最後の1回。フォトン（光の玉）を持って攻撃するとフォトンアタックの数字が減り、0で発動。アジダハーカとアガルタは発動ターンだけ透明化するので、発動と同時に赤弱点に当てる。',
- boss:'ボスの攻撃：右上 毎ターン衝撃波／右下 1ターン ハイエナサー（回数ごとに増える）／中央 7ターン即死級のメテオ。',
- src:590379,
- stages:[
- {id:'s1',fc:1,dv:2,label:'ステ1',steps:['ぷよリン2体を初手で倒す','収束弱点を赤にしてから','フォトン発動と同時に赤弱点を攻撃してアジダハーカを倒す'],tip:'',
-  objs:[en('ぷよリン',.15,.124,.083),en('ぷよリン',.85,.124,.083),en('アジダハーカ',.352,.616,.133,{role:'m',wk:[[.426,.494],[.288,.732]]}),en('アジダハーカ',.647,.459,.133,{role:'m',wk:[[.725,.345],[.586,.566]]}),...many('photon',[[.341,.154],[.661,.154]]),...many('photon',[[.105,.688],[.895,.688]]),...many('mine',[[.284,.075],[.718,.075],[.126,.884],[.313,.884],[.501,.884],[.689,.884],[.875,.884]]),...many('slow',[[.112,.288],[.89,.288],[.112,.429],[.89,.429],[.111,.973],[.892,.973]])]},
- {id:'s2',fc:2,dv:2,label:'ステ2',steps:['ぷよリン2体','ガンマンを減らしつつ天使を倒す（HW展開）','中ボスの弱点を赤にしつつフォトンを当てる'],tip:'中ボス左のハイエナサーは1回目で全体約6万。前のターンはHWで高HPを保つ。',
-  objs:[en('天使',.13,.124,.067),en('天使',.902,.717,.067),en('ガンマン',.674,.112,.076),en('ガンマン',.162,.97,.076),en('ぷよリン',.3,.431,.067),en('ぷよリン',.601,.753,.067),en('中ボス',.442,.577,.17,{role:'m',wk:[[.52,.497],[.341,.732]]}),...many('photon',[[.386,.198],[.805,.217],[.139,.665],[.729,.572],[.481,.945]]),...many('mine',[[.408,.122],[.127,.355],[.626,.355],[.875,.355],[.127,.823],[.626,.931],[.875,.931]]),...many('slow',[[.532,.086],[.126,.443],[.874,.443],[.267,.817],[.33,1.035],[.625,1.035],[.875,1.034]])]},
- {id:'s3',fc:2,dv:2,label:'ステ3',steps:['ガンマンを4体とも処理','スペースデスワーム2体を同時に（毎ターン互いを蘇生）','1ターンで両方のフォトンを発動しつつ赤弱点'],tip:'デスワームは透明化しないので、発動と同時に赤弱点に当てる必要はない。',
-  objs:[en('デスワーム',.264,.261,.124,{role:'m',wk:[[.271,.114],[.181,.326],[.392,.326]]}),en('デスワーム',.71,.844,.124,{role:'m',wk:[[.628,.765],[.84,.765],[.743,.992]]}),en('ガンマン',.84,.117,.076),en('ガンマン',.621,.399,.076),en('ガンマン',.369,.66,.076),en('ガンマン',.132,.944,.076),...many('photon',[[.548,.142],[.12,.497],[.5,.497],[.881,.497],[.453,.917]]),...many('mine',[[.673,.215],[.486,.387],[.867,.389],[.346,.526],[.689,.589],[.174,.698],[.548,.729],[.362,.916]]),...many('slow',[[.688,.054],[.08,.413],[.911,.7],[.08,.817],[.314,1.035],[.579,1.035]])]},
- {id:'b1',fc:2,dv:2,label:'ボス1',steps:['アジダハーカを1体ずつ倒す','フォトン発動と同時に赤弱点','2体とも倒すとボスの透明化が解除'],tip:'',
-  objs:[en('アジダハーカ',.498,.321,.133,{role:'m',wk:[[.503,.155],[.503,.448]]}),en('アジダハーカ',.498,.909,.133,{role:'m',wk:[[.374,.863],[.633,.863]]}),en('アガルタ',.101,.824,.143,{role:'b',g:1}),...many('photon',[[.101,.525],[.139,.591],[.339,.525],[.377,.591],[.624,.525],[.662,.591],[.862,.525],[.9,.591]]),...many('mine',[[.143,.262],[.86,.262],[.268,.48],[.735,.48]]),...many('slow',[[.126,.381],[.875,.381],[.236,.568],[.766,.568]])]},
- {id:'b1x',fc:2,dv:2,label:'ボス1 ドクロ後',steps:['ボスの収束弱点は3つ：先に2つふれる','フォトン発動と同時に赤弱点','8の字を描いて左右どちらかの弱点に最後にふれる'],tip:'',
-  objs:[en('アガルタ',.5,.217,.19,{role:'b',wk:[[.358,.161],[.624,.161],[.507,.404]]}),en('天使',.221,1.031,.067),en('天使',.776,1.031,.067),...many('photon',[[.082,.544],[.149,.591],[.462,.544],[.529,.591],[.624,.544],[.653,.591],[.852,.544],[.909,.591]]),...many('mine',[[.143,.262],[.268,.48],[.502,.729],[.844,.807]]),...many('slow',[[.126,.381],[.875,.381],[.236,.568],[.766,.568]])]},
- {id:'b2',fc:2,dv:2,label:'ボス2',steps:['ガンマンを処理してボスへのルートを確保（1〜2ターン）','同時に天使も倒す','ボスの弱点を赤にしつつフォトンを当てる'],tip:'ボスのフォトンアタックは6ターンと長め。中央上の4個分のフォトンを経由してボスへ。',
-  objs:[en('アガルタ',.496,.755,.18,{role:'b',wk:[[.495,.595],[.495,.944]]}),en('ガンマン',.106,.149,.076),en('ガンマン',.896,.149,.076),en('ガンマン',.291,.646,.076),en('ガンマン',.706,.646,.076),en('天使',.455,.106,.067),en('天使',.145,1.002,.067),en('天使',.854,1.002,.067),...many('photon',[[.5,.301,4],[.139,.32],[.862,.32]]),...many('photon',[[.181,.818],[.797,.818]]),...many('mine',[[.252,.169],[.751,.169],[.314,.418],[.689,.418],[.112,.729],[.891,.729],[.346,1.04],[.657,1.04]]),...many('slow',[[.361,.086],[.641,.086],[.174,.49],[.392,.491],[.61,.491],[.828,.49]])]},
- {id:'b3',fc:2,dv:2,label:'ボス3',steps:['スペースデスワーム2体を同時処理','1〜2ターンかけて両方のフォトンアタックを減らし、同時に発動'],tip:'',
-  objs:[en('デスワーム',.649,.261,.124,{role:'m',wk:[[.661,.122],[.547,.335],[.767,.335]]}),en('デスワーム',.355,.893,.124,{role:'m',wk:[[.246,.806],[.45,.806],[.344,1.002]]}),en('ぷよリン',.132,.75,.067),en('ぷよリン',.881,.383,.067),en('天使',.148,.131,.067),en('天使',.865,.944,.067),...many('photon',[[.139,.497],[.5,.497],[.548,.544],[.862,.591],[.596,.917]]),...many('mine',[[.33,.091],[.127,.387],[.346,.48],[.891,.496],[.657,.729],[.159,.978],[.657,1.024]]),...many('slow',[[.268,.335],[.729,.335],[.688,.552],[.792,.991],[.08,1.051],[.501,1.051]])]},
- {id:'b3x',fc:2,dv:2,label:'ボス3 ドクロ後',steps:['アガルタ（神化前）を最優先で処理','ボス弱点を2つふれてから','フォトン発動と同時に赤弱点（左弱点を最後に残すと当てやすい）'],tip:'',
-  objs:[en('アガルタ',.6,.245,.171,{role:'b',wk:[[.442,.192],[.781,.192],[.621,.375]]}),en('アガルタ(神化前)',.349,.721,.143,{role:'m',wk:[[.349,.579],[.349,.863]]}),en('天使',.148,.131,.067),en('天使',.862,.932,.067),...many('photon',[[.139,.451],[.453,.497],[.548,.497],[.196,.796],[.596,.889]]),...many('mine',[[.33,.091],[.127,.387],[.346,.48],[.891,.496],[.657,.729],[.159,.978],[.657,1.024]]),...many('slow',[[.268,.335],[.729,.335],[.688,.552],[.792,.991],[.08,1.051],[.501,1.051]])]}
- ]},
-{id:'o',floor:10,name:'ドーヴァーオーズ',full:'ドーヴァーオーズの星墓',c:'#2fd6c3',type:'r',ab:false,aw:false,
- need:['反射','ADW（ダメージウォール）','MS（地雷）','反減速床','火以外も可'],
- gim:['ダメージウォール','地雷','減速床','貫通制限','ウォールチェンジパネル','撃種反撃モード','アヴァロンバリア','フォトン','壁バウンド弾','ON/OFFドクロ','多重接触防御ダウン','SS遅延'],
- tip:'道中は過去の星墓がモチーフ（ステ1 アアル／ステ2 黄泉／ステ3 アヴァロン／ステ4 シャンバラ／ステ5 桃源郷）。ボス戦は多重接触防御ダウン：直殴り1ヒットでカウント+1、クリスタルは最大10、ボスは約100。ボスとクリスタルはHPリンク。',
- boss:'ボスの攻撃：上 5ターン ハイエナサー／右下 ホーミング＆ステップ／左下 毎ターン伝染霧／中央 11ターン即死級の電撃。',
- src:590380,
- stages:[
- {id:'s1',fc:1,dv:2,label:'ステ1',steps:['毎ターン全カチりんが蘇生 → 3体を1ターンで','パネルを踏むと同じ色のカチりんが透過（1段階＝水、2＝火、3＝光）','光のカチりんを先に倒してから、パネルを3段階にして残り'],tip:'この画面ではウォールチェンジパネル（白い四角）を踏むたびに段階が上がり、その属性の敵が透過として計算されます。',
-  objs:[en('カチりん(火)',.487,.085,.066,{at:'火'}),en('カチりん(光)',.095,.533,.066,{at:'光'}),en('カチりん(水)',.905,.533,.066,{at:'水'}),en('アアル',.492,.378,.17,{role:'m',g:1}),...many('wc',[[.19,.352],[.812,.352],[.501,1.021]]),...many('sword',[[.096,.514],[.906,.514],[.19,.733],[.813,.733],[.284,.95],[.719,.95]]),...many('mine',[[.096,.23],[.906,.23],[.096,.868],[.906,.868]]),...many('slow',[[.096,.07],[.906,.07],[.345,.645],[.657,.645],[.501,.832],[.096,.972],[.906,.972]])]},
- {id:'s1x',fc:2,dv:2,label:'ステ1 ドクロ後',steps:['中ボスに弱点が出現し、ギャラクシーが呼び出される（HP共有）','パネルを3段階にしてアアルを透過','剣パネルを複数回踏んで中ボスとギャラクシーの間に挟まる'],tip:'ルートが難しければビットンと中ボスの間でカンカンもあり。',
-  objs:[en('アアル',.501,.361,.162,{role:'m',at:'光',wk:[[.508,.51]]}),en('ギャラクシー(火)',.318,.102,.076,{at:'火',wk:[[.392,.09]]}),en('ギャラクシー(水)',.684,.102,.076,{at:'水',wk:[[.61,.09]]}),en('ビットン',.501,.661,.048,{tag:'無敵'}),...many('wc',[[.19,.352],[.812,.352],[.501,1.021]]),...many('sword',[[.096,.514],[.906,.514],[.19,.733],[.813,.733],[.284,.95],[.719,.95]]),...many('mine',[[.096,.23],[.906,.23],[.096,.868],[.906,.868]]),...many('slow',[[.096,.07],[.906,.07],[.345,.645],[.657,.645],[.501,.832],[.096,.972],[.906,.972]])]},
- {id:'s2',fc:2,dv:2,label:'ステ2',steps:['ランチャーを踏みつつ黄泉かムラマサを経由してガンマンを処理','黄泉とクリスタルはHP共有','毎ターン、味方か手番キャラでムラマサにふれ、もう片方で弱点を攻撃'],tip:'撃種反撃モードの効果は敵全体の防御ダウン。',
-  objs:[en('黄泉',.291,.346,.18,{role:'m',wk:[[.205,.346]]}),en('クリスタル',.89,.256,.067,{wk:[[.89,.201]]}),en('クリスタル',.101,.911,.067,{wk:[[.101,.938]]}),en('ムラマサ',.76,.915,.095),en('ガンマン',.605,.367,.076),en('ガンマン',.314,.594,.076),...many('launcher',[[.742,.226],[.618,.615],[.243,.724]]),...many('mine',[[.345,.074],[.75,.09],[.08,.339],[.719,.447],[.813,.541],[.455,.712],[.547,.806],[.252,.93]]),...many('slow',[[.112,.085],[.595,.132],[.158,.552],[.922,.614],[.922,.785],[.096,1.05],[.657,1.05]])]},
- {id:'s3',fc:2,dv:2,label:'ステ3',steps:['ヴィヴィアンを2体ずつ倒す（蘇生なし、直接挟まる）','右上の2体の間に挟まる時だけパネルを2枚踏む'],tip:'',
-  objs:[en('ヴィヴィアン',.503,.209,.076),en('ヴィヴィアン',.503,.43,.076),en('ヴィヴィアン',.895,.117,.076),en('ヴィヴィアン',.895,.33,.076),en('ヴィヴィアン',.106,.853,.076),en('ヴィヴィアン',.314,.853,.076),en('アヴァロン',.797,.913,.19,{role:'m',g:1}),...many('panel',[[.725,.232],[.165,.652]]),...many('slow',[[.735,.645],[.906,.63],[.579,.723],[.501,.863],[.486,1.019]])]},
- {id:'s3x',fc:2,dv:2,label:'ステ3 ドクロ後',steps:['アヴァロンを1回殴ってバリアを破壊','パワーアップウォールに3ふれ','地雷を持って弱点へ（アヴァロン経由 → 左上の角 → 下の壁 → 弱点）'],tip:'',
-  objs:[en('アヴァロン',.805,.899,.19,{role:'m',wk:[[.691,.833]]}),z('mine',.19,.23),...many('panel',[[.725,.232],[.165,.652]]),...many('slow',[[.735,.645],[.906,.63],[.579,.723],[.501,.863],[.486,1.019]])]},
- {id:'s4',fc:2,dv:2,label:'ステ4',steps:['フォトンを当ててシャンバラを透明化しつつ手を防御ダウン','4反射させた壁バウンドキャノンを手に当てる','配置が悪い時はフォトンアタックを2に調整'],tip:'シャンバラは手とHPリンク。ダメージ手段は基本的に壁バウンドキャノンのみ。',
-  objs:[en('シャンバラ',.5,.404,.19,{role:'m'}),en('手',.31,.561,.076),en('手',.69,.561,.076),en('手',.092,1.029,.076),en('手',.908,1.029,.076),...many('photon',[[.501,.206],[.106,.639],[.896,.639],[.374,1.005],[.628,1.005]]),...many('mine',[[.501,.105],[.096,.774],[.906,.774]]),...many('slow',[[.298,.085],[.704,.085],[.19,.257],[.812,.257],[.096,.428],[.906,.428],[.376,.817],[.625,.817],[.501,.895]])]},
- {id:'s5',fc:2,dv:2,label:'ステ5',steps:['鬼をすべて倒す（左上2体 → 右下2体）','天使のONドクロで防御アップしながら中ボスを攻撃'],tip:'鬼の白爆発は全体約4万。中ボス移動後は壁際でカンカン（イラプションは1体約5万）。',
-  objs:[en('鬼',.104,.115,.086),en('鬼',.289,.115,.086),en('鬼',.903,.783,.086),en('鬼',.903,1.007,.086),en('天使',.427,.315,.067),en('天使',.707,.568,.067),en('天使',.236,.891,.067),...many('mine',[[.75,.074],[.938,.308],[.096,.385],[.267,.603],[.439,.821],[.61,1.039]]),...many('slow',[[.547,.07],[.22,.241],[.392,.458],[.906,.49],[.096,.661],[.563,.677],[.734,.895],[.423,1.019]])]},
- {id:'b1',fc:2,dv:2,label:'ボス1',steps:['翠龍を2体ずつ倒す（LB持ち同士・無し同士で相互蘇生）','パネルを赤で踏みつつ横上がりで同時処理','弱点への直殴りでないとワンパンできない'],tip:'',
-  objs:[en('翠龍',.33,.276,.095,{tag:'LB',wk:[[.359,.231]]}),en('翠龍',.622,.276,.095,{tag:'LB',wk:[[.669,.231]]}),en('翠龍',.099,.592,.095,{wk:[[.145,.564]]}),en('翠龍',.906,.592,.095,{wk:[[.86,.564]]}),en('ドーヴァーオーズ',.5,.964,.228,{role:'b',g:1}),...many('cpanel',[[.283,.079],[.719,.079],[.501,.484],[.501,.702]]),...many('mine',[[.127,.152],[.875,.152],[.22,.432],[.782,.432],[.314,.712],[.688,.712]]),...many('slow',[[.096,.257],[.906,.257],[.314,.536],[.688,.536],[.096,.817],[.267,.817],[.735,.817],[.906,.817]])]},
- {id:'b1x',fc:2,dv:2,label:'ボス1 ドクロ後',steps:['パネルを青で踏みつつ、ボスとクリスタルの間に挟まってカウントを稼ぐ','2体のクリスタルが10カウントになったら攻撃へ','バリアを割りつつ赤パネルを踏んでクリスタルの弱点（自強化SS推奨）'],tip:'クリスタルを倒すとボスに弱点が出る。赤パネルで弱点を攻撃。',
-  objs:[en('ドーヴァーオーズ',.5,.964,.228,{role:'b'}),en('クリスタル',.155,1.005,.067,{wk:[[.155,.958]]}),en('クリスタル',.849,1.005,.067,{wk:[[.849,.958]]}),...many('cpanel',[[.283,.079],[.719,.079],[.501,.484],[.501,.702]]),...many('mine',[[.127,.152],[.875,.152],[.22,.432],[.782,.432],[.314,.712],[.688,.712]]),...many('slow',[[.096,.257],[.906,.257],[.314,.536],[.688,.536],[.096,.817],[.267,.817],[.735,.817],[.906,.817]])]}
- ]}
-];
-
-/* ---------- 物理（盤面の横幅＝1、上の壁 y=0、下の壁 y=A） ---------- */
-// 縦は 1.146 の盤面で測った値を、実機スクショで求めた縦横比 1.125（8:9）に合わせて縮める（壁との位置関係を保つ）
-const AFIX=1.125/1.146;
-const MAP={x:x=>.025+.951*x,y:y=>(.031+.951*y)*AFIX,r:r=>.951*r};
-const ZR={panel:.058,sword:.055,mine:.026,photon:.02,base:.055,warp:.055,wc:.058,launcher:.058,cpanel:.05,slow:.06};
-const WR=.024, WRI=.03, VIS=.082;
-const WC_ATTR=['','水','火','光'];
-
-function mapObj(o,i,sid,fc){
-  const M=(fc||o.f)?{x:v=>v,y:v=>v,r:v=>v}:MAP;
-  const m={...o,id:sid+':'+i,x:M.x(o.x),y:M.y(o.y)};
-  delete m.f;
-  if(o.r!=null) m.r=M.r(o.r);
-  if(o.w){m.w=M.r(o.w);m.h=M.r(o.h);}
-  if(o.k!=='enemy'&&o.k!=='block') m.r=ZR[o.k]||.05;
-  m.wk=(o.wk||[]).map(p=>({x:M.x(p[0]),y:M.y(p[1]),inner:false})).concat((o.wi||[]).map(p=>({x:M.x(p[0]),y:M.y(p[1]),inner:true})));
-  delete m.wi;
-  return m;
-}
-function rayCircle(px,py,dx,dy,cx,cy,R){const ox=px-cx,oy=py-cy,b=dx*ox+dy*oy,cc=ox*ox+oy*oy-R*R,disc=b*b-cc;if(disc<0)return null;const s=Math.sqrt(disc);return [-b-s,-b+s,cc];}
-function zoneTrig(zn,br){
-  if(zn.k==='mine'||zn.k==='photon') return zn.r+br;
-  if(zn.k==='slow') return 0;
-  return zn.r+br*.45;
-}
-function protCenter(e,w,prot){
-  let ux=w.x-e.cx,uy=w.y-e.cy;const l=Math.hypot(ux,uy)||1;ux/=l;uy/=l;
-  const d=e.r-WR+prot;return {x:e.cx+ux*d,y:e.cy+uy*d};
-}
-const EPS=1e-7;
-function simulate(W,o){
-  const A=W.A,r=W.br,es=W.es||1;
-  const ens=[],blocks=[],zones=[];
-  const sh=W.chars[W.shooter];
-  let x=Math.min(1-r,Math.max(r,sh.x)),y=Math.min(A-r,Math.max(r,sh.y));
-  for(const ob of W.objs){
-    if(ob.k==='enemy') ens.push({...ob,cx:ob.x,cy:ob.y,r:ob.r*es});
-    else if(ob.k==='block'){ if(!o.ab && !(ob.kara&&!o.kara)){const b={id:ob.id,x0:ob.x-ob.w/2,y0:ob.y-ob.h/2,x1:ob.x+ob.w/2,y1:ob.y+ob.h/2};
-      b.skip=Math.hypot(Math.max(b.x0-x,0,x-b.x1),Math.max(b.y0-y,0,y-b.y1))<r-1e-9;blocks.push(b);} }
-    else if(ob.k!=='slow') zones.push(ob);
+<script>
+/* ---------- 壁だけの反射（盤面の横幅＝1、左の壁 x=0、上の壁 y=0、下の壁 y=A） ---------- */
+const A=1.125,BR=.048,VIS=.082,EPS=1e-9;
+function simulate(sx,sy,ang,maxB){
+  let x=Math.min(1-BR,Math.max(BR,sx)),y=Math.min(A-BR,Math.max(BR,sy));
+  const rad=ang*Math.PI/180;let dx=Math.sin(rad),dy=-Math.cos(rad);
+  const pts=[{x,y,s:0}];let s=0,b=0;
+  while(b<maxB){
+    const tx=dx>EPS?(1-BR-x)/dx:dx<-EPS?(BR-x)/dx:Infinity,ty=dy>EPS?(A-BR-y)/dy:dy<-EPS?(BR-y)/dy:Infinity,t=Math.max(0,Math.min(tx,ty));
+    x+=dx*t;y+=dy*t;s+=t;
+    if(tx-t<1e-9)dx=-dx;
+    if(ty-t<1e-9)dy=-dy;
+    x=Math.min(1-BR,Math.max(BR,x));y=Math.min(A-BR,Math.max(BR,y));
+    b++;pts.push({x,y,s,b});
   }
-  W.chars.forEach((c,i)=>{ if(i!==W.shooter) zones.push({k:'ally',id:'ally'+i,i,x:c.x,y:c.y,r:r}); });
-  const rad=o.ang*Math.PI/180;let dx=Math.sin(rad),dy=-Math.cos(rad);
-  const gdir=dx>=0?1:-1;
-  let L=o.len,type=o.type,s=0,level=0,baseUsed=false,bounces=0;
-  const pts=[{x,y,s:0,t:type}],evs=[],clones=[];
-  const st={wall:0,walls:{L:0,R:0,T:0,B:0},enemy:0,block:0,weak:0,guard:0,mine:0,panel:0,sword:0,photon:0,launcher:0,cpanel:0,wc:0,ally:new Set(),hits:new Map(),pow:0,black:false,warp:null};
-  const wallCol={L:0,R:0,T:0,B:0};
-  const inside=new Set(),used=new Set();
-  const trans=e=>e.g||(level&&e.at===WC_ATTR[level]);
-  for(const zn of zones) if(Math.hypot(x-zn.x,y-zn.y)<(zn.k==='ally'?2*r:zoneTrig(zn,r))) inside.add(zn.id);
-  for(const e of ens) if(Math.hypot(x-e.cx,y-e.cy)<e.r+r) inside.add(e.id);
-  const addHit=(e,weak,guard)=>{const h=st.hits.get(e.id)||{n:e.n,tag:e.tag,c:0,w:0,g:0};h.c++;if(weak)h.w++;if(guard)h.g++;st.hits.set(e.id,h);};
-  for(let it=0;it<900&&L>EPS;it++){
-    let best={t:L,kind:'end'},solidTs=[];
-    const cand=(t,ev,solid)=>{if(!(t>EPS))return;if(solid)solidTs.push({t,ev});if(t<best.t)best={t,...ev};};
-    if(dx>EPS)cand((1-r-x)/dx,{kind:'wall',ax:'x'},1);else if(dx<-EPS)cand((r-x)/dx,{kind:'wall',ax:'x'},1);
-    if(dy>EPS)cand((A-r-y)/dy,{kind:'wall',ax:'y'},1);else if(dy<-EPS)cand((r-y)/dy,{kind:'wall',ax:'y'},1);
-    for(const e of ens){
-      if(trans(e))continue;
-      const h=rayCircle(x,y,dx,dy,e.cx,e.cy,e.r+r);
-      if(type==='r'){
-        if(h&&h[2]>-1e-9&&h[0]>EPS)cand(h[0],{kind:'enemy',e},1);
-        for(const w of e.wk) if(!w.inner){const c=protCenter(e,w,o.prot||0);const h2=rayCircle(x,y,dx,dy,c.x,c.y,WR+r);if(h2&&h2[2]>-1e-9&&h2[0]>EPS)cand(h2[0],{kind:'bump',e,w,cx:c.x,cy:c.y},1);}
-      }else if(h){
-        if(!inside.has(e.id)){if(h[2]>0&&h[0]>EPS)cand(h[0],{kind:'pin',e,tout:h[1]});}
-        else if(h[1]>EPS)cand(h[1],{kind:'out',id:e.id});
-      }
-    }
-    for(const b of blocks){
-      if(b.skip){if(Math.hypot(Math.max(b.x0-x,0,x-b.x1),Math.max(b.y0-y,0,y-b.y1))>=r-1e-9)b.skip=false;else continue;}
-      if(dx>EPS&&x<=b.x0-r+1e-9){const t=(b.x0-r-x)/dx,yy=y+dy*t;if(yy>=b.y0&&yy<=b.y1)cand(t,{kind:'block',ax:'x'},1);}
-      if(dx<-EPS&&x>=b.x1+r-1e-9){const t=(b.x1+r-x)/dx,yy=y+dy*t;if(yy>=b.y0&&yy<=b.y1)cand(t,{kind:'block',ax:'x'},1);}
-      if(dy>EPS&&y<=b.y0-r+1e-9){const t=(b.y0-r-y)/dy,xx=x+dx*t;if(xx>=b.x0&&xx<=b.x1)cand(t,{kind:'block',ax:'y'},1);}
-      if(dy<-EPS&&y>=b.y1+r-1e-9){const t=(b.y1+r-y)/dy,xx=x+dx*t;if(xx>=b.x0&&xx<=b.x1)cand(t,{kind:'block',ax:'y'},1);}
-      for(const [cx,cy,sx,sy] of [[b.x0,b.y0,-1,-1],[b.x1,b.y0,1,-1],[b.x0,b.y1,-1,1],[b.x1,b.y1,1,1]]){
-        const h=rayCircle(x,y,dx,dy,cx,cy,r);
-        if(h&&h[2]>0&&h[0]>EPS){const hx=x+dx*h[0],hy=y+dy*h[0];if((hx-cx)*sx>0&&(hy-cy)*sy>0)cand(h[0],{kind:'corner',cx,cy},1);}
-      }
-    }
-    for(const zn of zones){
-      if(used.has(zn.id))continue;
-      const R=zn.k==='ally'?2*r:zoneTrig(zn,r);if(!R)continue;
-      const h=rayCircle(x,y,dx,dy,zn.x,zn.y,R);if(!h)continue;
-      if(!inside.has(zn.id)){if(h[2]>0&&h[0]>EPS)cand(h[0],{kind:'zin',zn});}
-      else if(h[1]>EPS)cand(h[1],{kind:'out',id:zn.id});
-    }
-    const t=best.t;
-    x+=dx*t;y+=dy*t;L-=t;s+=t;
-    const flags=[];
-    if(best.kind!=='end'&&best.kind!=='zin'&&best.kind!=='out'&&best.kind!=='pin'){
-      const near=solidTs.filter(c=>c.t-t<.004&&c.t>=t-1e-9);
-      const kinds=new Set(near.map(c=>c.ev.kind==='wall'?'wall':(c.ev.e?c.ev.e.id:c.ev.kind+(c.ev.cx||'')+(c.ev.ax||''))));
-      if(kinds.size>1&&!(kinds.size===1))flags.push('double');
-    }
-    const segT=type;
-    if(best.kind==='end'){pts.push({x,y,s,t:segT});break;}
-    if(best.kind==='wall'){
-      let side='';
-      const hx=best.ax==='x'||(dx>0?x>=1-r-1e-6:x<=r+1e-6),hy=best.ax==='y'||(dy>0?y>=A-r-1e-6:y<=r+1e-6);
-      if(hx){side+=dx>0?'R':'L';dx=-dx;}
-      if(hy){side+=dy>0?'B':'T';dy=-dy;}
-      x=Math.min(1-r,Math.max(r,x));y=Math.min(A-r,Math.max(r,y));
-      for(const sd of side){st.wall++;st.walls[sd]++;
-        if(!st.black){wallCol[sd]++;if(wallCol[sd]>=4){st.black=true;}else st.pow++;}}
-      bounces++;
-      pts.push({x,y,s,t:segT,b:bounces});evs.push({s,x,y,kind:'wall',label:(side.length>1?'壁の角':({L:'左',R:'右',T:'上',B:'下'}[side]||'')+'の壁'),flags,b:bounces});
-    }else if(best.kind==='enemy'||best.kind==='bump'){
-      const e=best.e;const cx=best.kind==='bump'?best.cx:e.cx,cy=best.kind==='bump'?best.cy:e.cy;
-      let nx=x-cx,ny=y-cy;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;
-      const dot=dx*nx+dy*ny;dx-=2*dot*nx;dy-=2*dot*ny;
-      const ex=e.cx+(x-e.cx)*(e.r/(e.r+r)),ey=e.cy+(y-e.cy)*(e.r/(e.r+r));
-      let weak=best.kind==='bump';
-      if(!weak)for(const w of e.wk) if(!w.inner&&Math.hypot(ex-w.x,ey-w.y)<WR*1.6)weak=true;
-      const gx=(x-e.cx)/(Math.hypot(x-e.cx,y-e.cy)||1);
-      const guard=!!e.dg&&gx*gdir>.3;
-      if(-dot<.22)flags.push('graze');
-      if(best.kind==='bump')flags.push('bump');
-      if(weak)st.weak++;if(guard)st.guard++;
-      st.enemy++;bounces++;addHit(e,weak,guard);
-      if(o.decel)L-=.28;
-      if(o.hb){e.cx-=nx*o.hb;e.cy-=ny*o.hb;}
-      pts.push({x,y,s,t:segT,b:bounces});evs.push({s,x,y,kind:'enemy',label:e.n+(weak?'（弱点）':'')+(guard?'（ガード）':''),flags,b:bounces,eid:e.id});
-    }else if(best.kind==='pin'){
-      const e=best.e;inside.add(e.id);
-      const tx=x+dx*(best.tout-t),ty=y+dy*(best.tout-t);
-      let weak=false;
-      for(const w of e.wk){const rr=(w.inner?WRI:WR)+r*.5;if(segDist(w.x,w.y,x,y,tx,ty)<rr)weak=true;}
-      const gx=(x-e.cx)/(Math.hypot(x-e.cx,y-e.cy)||1);
-      const guard=!!e.dg&&gx*gdir>.3;
-      if(weak)st.weak++;if(guard)st.guard++;st.enemy++;addHit(e,weak,guard);
-      if(o.decel)L-=.45;
-      evs.push({s,x,y,kind:'pierce',label:e.n+(weak?'（弱点）':'')+(guard?'（ガード）':''),flags,eid:e.id});
-    }else if(best.kind==='block'){
-      if(best.ax==='x')dx=-dx;else dy=-dy;st.block++;bounces++;
-      pts.push({x,y,s,t:segT,b:bounces});evs.push({s,x,y,kind:'block',label:'ブロック',flags,b:bounces});
-    }else if(best.kind==='corner'){
-      let nx=x-best.cx,ny=y-best.cy;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;
-      const dot=dx*nx+dy*ny;dx-=2*dot*nx;dy-=2*dot*ny;st.block++;bounces++;flags.push('corner');
-      pts.push({x,y,s,t:segT,b:bounces});evs.push({s,x,y,kind:'block',label:'ブロックの角',flags,b:bounces});
-    }else if(best.kind==='out'){inside.delete(best.id);}
-    else if(best.kind==='zin'){
-      const zn=best.zn;inside.add(zn.id);
-      const k=zn.k;
-      if(k==='panel'){
-        type=type==='r'?'p':'r';st.panel++;
-        if(type==='r'){
-          for(const e of ens){if(trans(e))continue;const d=Math.hypot(x-e.cx,y-e.cy);
-            if(d<e.r+r-1e-9){let nx=(x-e.cx)/(d||1),ny=(y-e.cy)/(d||1);const dot=dx*nx+dy*ny;if(dot<0){dx-=2*dot*nx;dy-=2*dot*ny;}x=e.cx+nx*(e.r+r+1e-6);y=e.cy+ny*(e.r+r+1e-6);flags.push('switch');}}
-          for(const e of ens)inside.delete(e.id);
-        }
-        pts.push({x,y,s,t:segT,p:1});evs.push({s,x,y,kind:'panel',label:'撃種変化 → '+(type==='r'?'反射':'貫通'),flags});
-      }else if(k==='mine'){used.add(zn.id);st.mine++;evs.push({s,x,y,kind:'mine',label:'地雷'});}
-      else if(k==='photon'){used.add(zn.id);st.photon+=zn.v||1;evs.push({s,x,y,kind:'photon',label:'フォトン'+(zn.v>1?'×'+zn.v:'')});}
-      else if(k==='sword'){st.sword++;evs.push({s,x,y,kind:'sword',label:'剣パネル'});}
-      else if(k==='launcher'){st.launcher++;evs.push({s,x,y,kind:'launcher',label:'ランチャー'});}
-      else if(k==='cpanel'){st.cpanel++;evs.push({s,x,y,kind:'cpanel',label:'色パネル'});}
-      else if(k==='wc'){level=level%3+1;st.wc=level;evs.push({s,x,y,kind:'wc',label:'ウォールチェンジ '+level+'段階（'+WC_ATTR[level]+'が透過）'});}
-      else if(k==='ally'){st.ally.add(zn.i);evs.push({s,x,y,kind:'ally',label:(zn.i+1)+'番の友情'});}
-      else if(k==='base'&&!baseUsed){
-        baseUsed=true;
-        for(const b2 of zones) if(b2.k==='base'&&b2.id!==zn.id) clones.push(cloneRay(b2.x,b2.y,dx,dy,ens,A,r,trans));
-        evs.push({s,x,y,kind:'base',label:'ビジョンベース（分身'+clones.length+'）'});
-      }else if(k==='warp'&&!o.aw){st.warp={x,y};pts.push({x,y,s,t:segT});evs.push({s,x,y,kind:'warp',label:'ワープ（行き先ランダム）'});break;}
-    }
-    if(bounces>=o.maxB){pts.push({x,y,s,t:segT});break;}
-  }
-  if(pts[pts.length-1].s!==s)pts.push({x,y,s,t:type});
-  return {pts,evs,st,clones,len:s,gdir};
+  return {pts,len:s};
 }
-function segDist(px,py,ax,ay,bx,by){const vx=bx-ax,vy=by-ay,l=vx*vx+vy*vy;let t=l?((px-ax)*vx+(py-ay)*vy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-ax-vx*t,py-ay-vy*t);}
-function cloneRay(x,y,dx,dy,ens,A,r,trans){
-  let t=1e9;
-  if(dx>EPS)t=Math.min(t,(1-r-x)/dx);else if(dx<-EPS)t=Math.min(t,(r-x)/dx);
-  if(dy>EPS)t=Math.min(t,(A-r-y)/dy);else if(dy<-EPS)t=Math.min(t,(r-y)/dy);
-  const x1=x+dx*t,y1=y+dy*t,hits=[];
-  for(const e of ens){if(trans(e))continue;if(segDist(e.cx,e.cy,x,y,x1,y1)<e.r+r){let weak=false;for(const w of e.wk)if(segDist(w.x,w.y,x,y,x1,y1)<(w.inner?WRI:WR)+r*.5)weak=true;hits.push({n:e.n,weak});}}
-  return {x0:x,y0:y,x1,y1,hits};
-}
-/* ---------- イレギュラーバウンド予測：判定のわずかなズレを何十通りも試す ---------- */
-function rng(seed){let s=seed%2147483647;if(s<=0)s+=2147483646;return()=>(s=s*16807%2147483647)/2147483647;}
-function gauss(R){let u=0,v=0;while(!u)u=R();while(!v)v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
-function pointAt(pts,s){
-  if(s<=0)return pts[0];
-  for(let i=1;i<pts.length;i++){if(pts[i].s>=s){const a=pts[i-1],b=pts[i],f=(s-a.s)/((b.s-a.s)||1);return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};}}
-  return pts[pts.length-1];
-}
-function analyze(W,o,main,N){
-  const J=o.jit||1,runs=[],onset=[];
-  const step=.03,end=main.len;
-  for(let k=0;k<N;k++){
-    const R=rng(9001+k*7919);
-    const objs=W.objs.map(ob=>ob.k==='enemy'?{...ob,x:ob.x+gauss(R)*.001*J,y:ob.y+gauss(R)*.001*J,r:ob.r*(1+gauss(R)*.005*J)}:ob);
-    const res=simulate({...W,objs},{...o,ang:o.ang+gauss(R)*.02*J,prot:R()*.008*J,hb:R()*.004*J});
-    runs.push(res);
-    let on=Infinity;
-    for(let sv=step;sv<=Math.min(end,res.len)+1e-9;sv+=step){const a=pointAt(main.pts,sv),b=pointAt(res.pts,sv);if(Math.hypot(a.x-b.x,a.y-b.y)>.05){on=sv;break;}}
-    if(on===Infinity&&Math.abs(res.len-end)>.3)on=Math.min(res.len,end);
-    res.on=on;onset.push(on);
-  }
-  const frac=sv=>onset.filter(v=>v<=sv).length/N;
-  const bounce=main.evs.filter(e=>e.b).map(e=>({b:e.b,s:e.s,f:frac(e.s+.05)}));
-  const evB=main.evs.filter(e=>e.b||e.kind==='panel'),cnt=new Map();
-  for(const on of onset){if(on===Infinity)continue;let ev=null;for(const e of evB){if(e.s<=on+1e-9)ev=e;else break;}if(ev)cnt.set(ev,(cnt.get(ev)||0)+1);}
-  const risky=evB.map(e=>({...e,jump:(cnt.get(e)||0)/N})).filter(e=>e.jump>=.08||(e.flags||[]).length);
-  risky.sort((a,b)=>b.jump-a.jump);
-  return {runs,bounce,risky:risky.slice(0,4),stable:1-frac(end)};
-}
-if(typeof module!=='undefined')module.exports={QUESTS,mapObj,simulate,analyze,MAP};
+if(typeof module!=='undefined')module.exports={simulate,A,BR};
 </script>
 
 <script>
 {
 const $=s=>document.querySelector(s);
 const LS='seibo3.v1.';
-const store={get(k,d){try{const v=localStorage.getItem(LS+k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(LS+k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem(LS+k);}catch(e){}}};
-const DEF={A:1.125,br:.048,es:1,jit:1,len:9,irr:true,decel:true,v:3,guide:'b',nb:6,gw:1,ga:1,gnum:true};
-// 盤面の絵のうち、上の壁より上（ボスHPゲージの帯）と下の壁より下の幅。実機スクショで 0.119W と 0.0102W。ゲームと同じ見た目の比率にするため描く
+const store={get(k,d){try{const v=localStorage.getItem(LS+k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(LS+k,JSON.stringify(v));}catch(e){}}};
+const DEF={nb:6,gw:1,ga:1,gnum:true};
+const S=Object.assign({},DEF);
+{const o=store.get('settings',{});for(const k in DEF)if(o[k]!=null)S[k]=o[k];}
+const saveS=()=>store.set('settings',S);
+// 盤面の絵のうち、上の壁より上（ボスHPゲージの帯）と下の壁より下の幅。実機スクショで 0.119W と 0.0102W
 const MT=.119,MB=.0102;
-const S=Object.assign({},DEF,store.get('settings',{}));
-// v1（縦横比 1.146）で保存した設定・盤面を v2（1.125）へ。縦の位置だけ同じ割合で縮める
-if(!(S.v>=2)){
-  const f=1.125/1.146;if(Math.abs(S.A-1.146)<.0005)S.A=DEF.A;
-  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith(LS+'stage.'))continue;
-    const st=JSON.parse(localStorage.getItem(k));if(!st)continue;
-    for(const o of st.objs||[]){o.y*=f;for(const w of o.wk||[])w.y*=f;}
-    for(const c of st.chars||[])c.y*=f;
-    localStorage.setItem(k,JSON.stringify(st));}}catch(e){}
-  S.v=2;store.set('settings',S);
-}
-// v3：自キャラ判定を 0.0455 → 0.048（攻略動画でキャラが壁に跳ね返る瞬間から測り直し）。自分で変えた値はそのまま
-if(!(S.v>=3)){if(Math.abs(S.br-.0455)<1e-6)S.br=DEF.br;S.v=3;store.set('settings',S);}
-function defChars(objs){
-  const out=[],top=S.A-S.br-.012;
-  const free=(x,y)=>{for(const o of objs){if(o.k==='enemy'&&!o.g&&Math.hypot(x-o.x,y-o.y)<o.r+S.br+.006)return false;if(o.k==='block'&&Math.abs(x-o.x)<o.w/2+S.br+.004&&Math.abs(y-o.y)<o.h/2+S.br+.004)return false;}
-    for(const c of out)if(Math.hypot(x-c.x,y-c.y)<2*S.br+.05)return false;return true;};
-  for(const px of [.2,.4,.6,.8]){let best=null,bd=1e9;
-    for(let y=top;y>S.A*.45;y-=.02)for(let x=S.br+.006;x<1-S.br;x+=.02){if(!free(x,y))continue;const d=Math.abs(x-px)+(top-y)*1.5;if(d<bd){bd=d;best={x,y};}}
-    out.push(best||{x:px,y:top});}
-  return out;
-}
-let Q=QUESTS[0],ST=Q.stages[0],W=null,ang=20,type='r',mode='aim',sel=null,undoStack=[],opt={};
-let shot=null,cal=store.get('cal',{t:14.1,b:66,l:0,r:100,o:.55});
-let res=null,ana=null,anaTimer=0;
+const defChars=()=>[.2,.4,.6,.8].map(x=>({x,y:A-BR-.012}));
+const G=store.get('g10',null);
+let chars=G&&G.chars&&G.chars.length===4?G.chars:defChars(),shooter=G&&G.shooter>=0?G.shooter:0,ang=G&&G.ang!=null?G.ang:20,undoStack=[];
+let cal=Object.assign({t:14.1,b:66,l:0,r:100,o:.8},store.get('cal',{}));
+let res=null,stub=null,img=null;
+function saveG(){store.set('g10',{chars,shooter,ang});}
+function pushUndo(){undoStack.push(JSON.stringify({chars,shooter,ang}));if(undoStack.length>60)undoStack.shift();}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const norm=a=>{a%=360;return a<0?a+360:a;};
 
-function stageKey(){return Q.id+'-'+ST.id;}
-function loadStage(){
-  const saved=store.get('stage.'+stageKey(),null);
-  const base=ST.objs.map((o,i)=>mapObj(o,i,stageKey(),ST.fc));
-  // 測り直したステージ（fc の数字が変わった）は、測り直す前に保存された配置とキャラ位置を使わない
-  const same=saved&&saved.objs&&(saved.v||((saved.fc||0)+'.0'))===stageVer();
-  const objs=same?saved.objs:base;
-  W={A:S.A,br:S.br,es:S.es,objs,chars:same&&saved.chars?saved.chars:defChars(objs),shooter:same&&saved.shooter!=null?saved.shooter:0};
-  for(const c of W.chars)outOfBlocks(c);
-  ang=saved&&saved.ang!=null?saved.ang:20;
-  type=saved&&saved.type?saved.type:Q.type;
-  const qo=store.get('q.'+Q.id,{});
-  opt={ab:qo.ab!=null?qo.ab:Q.ab,aw:qo.aw!=null?qo.aw:Q.aw,kara:qo.kara!=null?qo.kara:true};
-  sel=null;undoStack=[];
+/* ---------- 計算と表示 ---------- */
+function recompute(){
+  const c=chars[shooter];
+  res=simulate(c.x,c.y,ang,S.nb);
+  // 最後の反射のあとの向きを点線で少しだけ見せる
+  const ext=simulate(c.x,c.y,ang,S.nb+1);stub=ext.len>res.len+.01?cutPath(ext.pts,res.len+.22).slice(res.pts.length-1):null;
+  draw();
 }
-function saveStage(){store.set('stage.'+stageKey(),{objs:W.objs,chars:W.chars,shooter:W.shooter,ang,type,fc:ST.fc||0,v:stageVer()});}
-// 配置データの版（fc＝座標の測り方、dv＝測り直した回）。変わったら古い保存を使わない
-function stageVer(){return (ST.fc||0)+'.'+(ST.dv||0);}
-function pushUndo(){undoStack.push(JSON.stringify({objs:W.objs,chars:W.chars,ang,type,shooter:W.shooter}));if(undoStack.length>60)undoStack.shift();}
-
-/* ---------- 画面の組み立て ---------- */
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function renderTabs(){
-  $('#qtabs').innerHTML=QUESTS.map(q=>`<button class="qt" style="--c:${q.c}" data-q="${q.id}" aria-pressed="${q===Q}"><b>${q.floor}</b><span>${esc(q.name)}</span></button>`).join('');
-  $('#stabs').innerHTML=Q.stages.map(s=>`<button class="st" data-s="${s.id}" aria-pressed="${s===ST}">${esc(s.label)}</button>`).join('');
-  document.documentElement.style.setProperty('--q',Q.c);
-}
-function renderInfo(){
-  $('#memoTitle').textContent=Q.full+' '+ST.label;
-  $('#steps').innerHTML=ST.steps.map(s=>`<li>${esc(s)}</li>`).join('');
-  $('#memoTip').textContent=ST.tip||'';
-  $('#qTitle').textContent=Q.floor+'階層 '+Q.full;
-  $('#need').innerHTML=Q.need.map(s=>`<span class="need">${esc(s)}</span>`).join('');
-  $('#gim').innerHTML=Q.gim.map(s=>`<span>${esc(s)}</span>`).join('');
-  $('#qTip').textContent=Q.tip;$('#qBoss').textContent=Q.boss;
-}
+function cutPath(p,L){const out=[p[0]];let acc=0;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],d=Math.hypot(b.x-a.x,b.y-a.y);if(acc+d>=L){const t=(L-acc)/(d||1);out.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});return out;}acc+=d;out.push(b);}return out;}
 function renderControls(){
-  $('#tR').setAttribute('aria-pressed',type==='r');$('#tP').setAttribute('aria-pressed',type==='p');
-  $('#shooters').innerHTML=['1st','2nd','3rd','4th'].map((n,i)=>`<button data-sh="${i}" aria-pressed="${W.shooter===i}">${n}</button>`).join('');
+  $('#shooters').innerHTML=['1st','2nd','3rd','4th'].map((n,i)=>`<button data-sh="${i}" aria-pressed="${shooter===i}">${n}</button>`).join('');
   $('#angv').textContent=ang.toFixed(1)+'°';
-  $('#len').value=S.len;$('#lenv').textContent='×'+S.len.toFixed(1);
-  const gb=S.guide!=='d';$('#gB').setAttribute('aria-pressed',gb);$('#gD').setAttribute('aria-pressed',!gb);
-  $('#nb').value=S.nb;$('#nbv').textContent=S.nb+'反射';$('#nbRow').hidden=!gb;$('#lenRow').hidden=gb;
-  $('#oDecel').disabled=gb;$('#oDecel').closest('label').classList.toggle('off',gb);$('#oDecel').closest('label').title=gb?'「移動距離」のガイドの時だけ使います':'';
+  $('#nb').value=S.nb;$('#nbv').textContent=S.nb+'回';
   $('#gw').value=S.gw;$('#gwv').textContent=Math.round(S.gw*100)+'%';$('#ga').value=S.ga;$('#gav').textContent=Math.round(S.ga*100)+'%';$('#oNum').checked=S.gnum;
-  $('#oIrr').checked=S.irr;$('#oAB').checked=opt.ab;$('#oAW').checked=opt.aw;$('#oKara').checked=opt.kara;$('#oDecel').checked=S.decel;
-  $('#mAim').setAttribute('aria-pressed',mode==='aim');$('#mEdit').setAttribute('aria-pressed',mode==='edit');
-  document.body.classList.toggle('editing',mode==='edit');
-  for(const [id,v,f] of [['sA',S.A,3],['sBr',S.br,4],['sEs',S.es,2],['sJ',S.jit,1]]){$('#'+id).value=v;$('#'+id+'v').textContent=(+v).toFixed(f);}
-  for(const k of ['t','b','l','r']){$('#c'+k.toUpperCase()).value=cal[k];$('#c'+k.toUpperCase()+'v').textContent=(+cal[k]).toFixed(1);}
+  for(const k of ['t','b','l','r']){$('#c'+k.toUpperCase()).value=cal[k];$('#c'+k.toUpperCase()+'v').textContent=(+cal[k]).toFixed(2);}
   $('#cO').value=cal.o;$('#cOv').textContent=Math.round(cal.o*100)+'%';
-  document.documentElement.style.setProperty('--A',S.A+MT+MB);
-  renderEdit();
-}
-const ADD=[['enemy','敵'],['block','ブロック'],['panel','撃種パネル'],['sword','剣パネル'],['mine','地雷'],['photon','フォトン'],['base','ベース'],['warp','ワープ'],['wc','チェンジパネル']];
-function renderEdit(){
-  $('#addRow').innerHTML=ADD.map(([k,n])=>`<button class="btn" data-add="${k}">＋${n}</button>`).join('');
-  const o=W.objs.find(o=>o.id===sel);
-  if(!o){$('#selBox').innerHTML='<p class="dim">何も選んでいません。盤面の物をタップして選びます。</p>';return;}
-  const isE=o.k==='enemy',isB=o.k==='block';
-  $('#selBox').innerHTML=`<p style="margin:4px 0"><b>${esc(isE?o.n:kindName(o.k))}</b> <span class="dim">x ${o.x.toFixed(3)} / y ${o.y.toFixed(3)}</span></p>
-   ${isE?`<label>名前<input type="text" id="eName" value="${esc(o.n)}"></label>
-   <div class="rl"><span>判定の半径</span><input type="range" id="eR" min="0.03" max="0.3" step="0.002" value="${o.r}"><output>${o.r.toFixed(3)}</output></div>
-   <div class="row"><label class="tg"><input type="checkbox" id="eG" ${o.g?'checked':''}>透明（当たらない）</label><label class="tg"><input type="checkbox" id="eDg" ${o.dg?'checked':''}>ガード持ち</label><button class="btn" id="eWk">弱点を足す</button><button class="btn" id="eWkC">弱点を消す</button></div>`:''}
-   ${isB?`<div class="rl"><span>大きさ</span><input type="range" id="bW" min="0.05" max="0.4" step="0.005" value="${o.w}"><output>${o.w.toFixed(3)}</output></div><label class="tg"><input type="checkbox" id="bK" ${o.kara?'checked':''}>からくりブロック</label>`:''}
-   <div class="row"><button class="btn" id="dup">複製</button><button class="btn" id="del">削除</button></div>`;
-}
-function kindName(k){return {block:'ブロック',panel:'撃種変化パネル',sword:'剣パネル',mine:'地雷',photon:'フォトン',base:'ビジョンベース',warp:'ワープ',wc:'ウォールチェンジパネル',launcher:'ランチャー',cpanel:'色パネル',slow:'減速床'}[k]||k;}
-
-/* ---------- 計算 ---------- */
-// ガイド：「反射の数」（初期 6 反射、ゲームのガイド線と同じ考え方。減速は見ない）か「移動距離」（減速あり）
-function simOpts(){const b=S.guide!=='d';return {ang,type,len:b?80:S.len,ab:opt.ab,aw:opt.aw,kara:opt.kara,decel:b?false:S.decel,maxB:b?S.nb:120,jit:S.jit,prot:.002};}
-function recompute(full){
-  W.A=S.A;W.br=S.br;W.es=S.es;
-  res=simulate(W,simOpts());
-  // 反射の数で止めた時は、最後の反射のあとの向きを点線で少しだけ見せる
-  if(S.guide!=='d'&&res.st&&res.pts.length>1){const ext=simulate(W,{...simOpts(),maxB:S.nb+1});if(ext.len>res.len+.01)res.stub=cutPath(ext.pts,res.len+.22);}
-  clearTimeout(anaTimer);
-  if(S.irr){ if(full) ana=analyze(W,simOpts(),res,36); else {ana=null;anaTimer=setTimeout(()=>{ana=analyze(W,simOpts(),res,36);draw();renderRoute();},140);} }
-  else ana=null;
-  draw();renderRoute();
-}
-function renderRoute(){
-  const s=res.st;const cards=[];
-  const add=(v,l,show=true)=>{if(show)cards.push(`<div class="stat"><b>${v}</b><span>${l}</span></div>`);};
-  const has=k=>W.objs.some(o=>o.k===k);
-  add(s.wall,'壁ふれ');
-  add(s.enemy,'敵ヒット');
-  add(s.weak,'弱点ヒット');
-  if(Q.id==='e')add(s.pow+(s.black?'<small style="font-size:13px"> 黒</small>':''),'壁で攻撃UP');
-  add(s.mine,'地雷',has('mine'));add(s.panel,'撃種パネル',has('panel'));add(s.sword,'剣パネル',has('sword'));add(s.photon,'フォトン',has('photon'));
-  add(s.ally.size,'友情');add(s.guard,'ガードに当たる',W.objs.some(o=>o.dg));add(s.block,'ブロック反射',!opt.ab&&has('block'));
-  if(s.wc)add(s.wc,'チェンジ段階');
-  $('#stats').innerHTML=cards.join('');
-  $('#routeTitle').textContent='このルート'+(res.st.warp?'（ワープで先は読めません）':'');
-  const hits=[...s.hits.values()].map(h=>`${esc(h.n)}${h.tag?'〈'+esc(h.tag)+'〉':''} ×${h.c}${h.w?' <b style="color:var(--gold)">弱点'+h.w+'</b>':''}${h.g?' <span style="color:var(--bad)">ガード'+h.g+'</span>':''}`);
-  const cl=res.clones.map((c,i)=>`分身${i+1}: ${c.hits.length?c.hits.map(h=>esc(h.n)+(h.weak?'（弱点）':'')).join('・'):'敵に当たらない'}`);
-  $('#hits').innerHTML=(hits.length?'<b>当たる敵</b> '+hits.join('、'):'<span class="dim">敵には当たりません</span>')+(cl.length?'<br><b>ビジョンベース</b> '+cl.join(' ／ '):'');
-  const sb=$('#stab'),wl=$('#warn');
-  if(!S.irr){sb.innerHTML='';wl.innerHTML='';return;}
-  if(!ana){sb.innerHTML='<p class="dim">イレバン予測を計算中…</p>';wl.innerHTML='';return;}
-  const col=f=>f<.1?'var(--ok)':f<.3?'var(--gold)':'var(--bad)';
-  const bs=ana.bounce.slice(0,40);
-  const lastSafe=bs.filter(b=>b.f<.1).pop();
-  sb.innerHTML=`<p style="margin:8px 0 0"><b>${lastSafe?lastSafe.b+'反射目まではほぼ読みどおり':'1反射目からブレやすい'}</b> <span class="dim">（${Math.round(ana.stable*100)}% が最後まで同じ道）</span></p><div class="strip">${bs.map(b=>`<i style="background:${col(b.f)}" title="${b.b}反射目：${Math.round(b.f*100)}%がズレ">${b.b}</i>`).join('')}</div>`;
-  const RS={corner:'ブロックの角',bump:'弱点の出っぱりに当たる',graze:'敵をかすめる浅い角度',double:'2つにほぼ同時に当たる',switch:'敵と重なったまま反射に変わる'};
-  wl.innerHTML=ana.risky.filter(r=>r.jump>=.08||(r.flags||[]).length).map(r=>{
-    const why=(r.flags||[]).map(f=>RS[f]).filter(Boolean).join('・')||'手前の小さなズレがここで広がる';
-    return `<li class="${r.jump<.25?'mid':''}">${r.b?r.b+'反射目 ':''}${esc(r.label)}で <b>${Math.round(r.jump*100)}%</b> が別ルートへ <span class="dim">（${why}）</span></li>`;}).join('')||'<li class="mid" style="border-color:var(--ok);background:transparent">目立ったイレバン要因はありません</li>';
+  document.documentElement.style.setProperty('--A',A+MT+MB);
 }
 
-/* ---------- 描画 ---------- */
-const cv=$('#cv'),ctx=cv.getContext('2d');let PX=1,img=null;
+const cv=$('#cv'),ctx=cv.getContext('2d');let PX=1;
 function size(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);PX=cv.width;draw();}
 const X=v=>v*PX,Y=v=>(v+MT)*PX;
+function poly(p){ctx.beginPath();ctx.moveTo(X(p[0].x),Y(p[0].y));for(let i=1;i<p.length;i++)ctx.lineTo(X(p[i].x),Y(p[i].y));ctx.stroke();}
 function draw(){
-  if(!W||!PX)return;
-  const H=S.A*PX,TH=cv.height,u=PX/400,y0=Y(0),y1=Y(S.A);
+  if(!PX)return;
+  const H=A*PX,TH=cv.height,u=PX/400,y0=Y(0),y1=Y(A);
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
   ctx.fillStyle='#0b0a1d';ctx.fillRect(0,0,PX,TH);
   const g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'#1a1640');g.addColorStop(1,'#0e0c24');ctx.fillStyle=g;ctx.fillRect(0,y0,PX,H);
   if(img){ctx.globalAlpha=cal.o;const iw=img.naturalWidth,ih=img.naturalHeight,l=cal.l/100*iw,r=cal.r/100*iw,t=cal.t/100*ih,b=cal.b/100*ih;
     const sx=PX/(r-l),sy=H/(b-t);ctx.drawImage(img,-l*sx,y0-t*sy,iw*sx,ih*sy);ctx.globalAlpha=1;}
-  // 壁の外（上：ボスのHPゲージの帯、下：HPパネルとのすき間）。キャラは入れないので暗くする
+  else{ctx.strokeStyle='rgba(255,255,255,.05)';ctx.lineWidth=1;
+    for(let i=1;i<8;i++){ctx.beginPath();ctx.moveTo(X(i/8),y0);ctx.lineTo(X(i/8),y1);ctx.stroke();}
+    for(let i=1;i/8<A;i++){ctx.beginPath();ctx.moveTo(0,Y(i/8));ctx.lineTo(PX,Y(i/8));ctx.stroke();}}
+  // 壁の外（上：ボスのHPゲージの帯、下：HPパネルとのすき間）は暗くする
   ctx.fillStyle=img?'rgba(8,6,20,.5)':'rgba(8,6,20,.6)';ctx.fillRect(0,0,PX,y0);ctx.fillRect(0,y1,PX,TH-y1);
-  if(!img){ctx.save();ctx.beginPath();ctx.rect(0,0,PX,y0);ctx.clip();ctx.strokeStyle='rgba(255,255,255,.05)';ctx.lineWidth=1*u;
-    for(let k=-y0;k<PX;k+=10*u){ctx.beginPath();ctx.moveTo(k,y0);ctx.lineTo(k+y0,0);ctx.stroke();}ctx.restore();}
-  ctx.strokeStyle='rgba(255,255,255,.05)';ctx.lineWidth=1;
-  for(let i=1;i<8;i++){ctx.beginPath();ctx.moveTo(X(i/8),y0);ctx.lineTo(X(i/8),y1);ctx.stroke();}
-  for(let i=1;i/8<S.A;i++){ctx.beginPath();ctx.moveTo(0,Y(i/8));ctx.lineTo(PX,Y(i/8));ctx.stroke();}
-  ctx.strokeStyle=img?'#ff3b4d':Q.c;ctx.lineWidth=3*u;ctx.strokeRect(1.5*u,y0+1.5*u,PX-3*u,H-3*u);
-  for(const o of W.objs) if(o.k!=='enemy'&&o.k!=='block') drawZone(o,u);
-  for(const o of W.objs) if(o.k==='block') drawBlock(o,u);
-  for(const o of W.objs) if(o.k==='enemy') drawEnemy(o,u);
-  if(ana&&S.irr){ctx.lineWidth=1.4*u;ctx.strokeStyle='rgba(255,255,255,.13)';for(const rr of ana.runs)if(rr.on!==Infinity)poly(cutPath(rr.pts,rr.on+.45));}
+  ctx.strokeStyle=img?'#ff3b4d':'#a76bff';ctx.lineWidth=2*u;ctx.strokeRect(1*u,y0+1*u,PX-2*u,H-2*u);
   if(res){
-    const gw=S.gw;ctx.save();ctx.globalAlpha=S.ga;
-    for(const c of res.clones){ctx.setLineDash([6*u,5*u]);ctx.strokeStyle=getC('--gold');ctx.lineWidth=2.5*gw*u;ctx.beginPath();ctx.moveTo(X(c.x0),Y(c.y0));ctx.lineTo(X(c.x1),Y(c.y1));ctx.stroke();ctx.setLineDash([]);}
-    const p=res.pts;
-    if(res.stub){const sp=res.stub,c=sp[sp.length-1].t==='p'?'#ff78d6':'#5ee3ff';ctx.strokeStyle=c;ctx.lineWidth=2.5*gw*u;ctx.setLineDash([5*u,4*u]);poly(sp);ctx.setLineDash([]);
-      const a=sp[sp.length-2],b=sp[sp.length-1],an=Math.atan2(b.y-a.y,b.x-a.x),hx=X(b.x),hy=Y(b.y);ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(hx+Math.cos(an)*7*u,hy+Math.sin(an)*7*u);ctx.lineTo(hx+Math.cos(an+2.5)*7*u,hy+Math.sin(an+2.5)*7*u);ctx.lineTo(hx+Math.cos(an-2.5)*7*u,hy+Math.sin(an-2.5)*7*u);ctx.closePath();ctx.fill();}
-    for(let pass=0;pass<2;pass++)for(let i=1;i<p.length;i++){
-      const c=p[i].t==='r'?'#5ee3ff':'#ff78d6';ctx.strokeStyle=pass?c:c+'44';ctx.lineWidth=(pass?3:9)*gw*u;ctx.lineCap='round';
-      ctx.beginPath();ctx.moveTo(X(p[i-1].x),Y(p[i-1].y));ctx.lineTo(X(p[i].x),Y(p[i].y));ctx.stroke();}
-    const fmap=new Map();if(ana)for(const b of ana.bounce)fmap.set(b.b,b.f);
-    ctx.font=`800 ${10*u}px "M PLUS Rounded 1c",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
-    if(S.gnum)for(const q of p)if(q.b&&q.b<=60){const f=fmap.get(q.b);ctx.fillStyle=f==null?'#fff':f<.1?'#4cf0a0':f<.3?'#ffcf4a':'#ff5d6c';ctx.beginPath();ctx.arc(X(q.x),Y(q.y),7*u,0,7);ctx.fill();ctx.fillStyle='#0c0a1c';ctx.fillText(q.b,X(q.x),Y(q.y)+.5*u);}
-    if(ana)for(const r of ana.risky)if(r.jump>=.08||(r.flags||[]).length){ctx.strokeStyle='#ff5d6c';ctx.lineWidth=2.5*u;ctx.beginPath();ctx.arc(X(r.x),Y(r.y),14*u,0,7);ctx.stroke();ctx.fillStyle='#ff5d6c';ctx.font=`800 ${12*u}px sans-serif`;ctx.fillText('!',X(r.x)+15*u,Y(r.y)-13*u);}
-    if(!res.stub){const e=p[p.length-1];ctx.strokeStyle='#fff';ctx.lineWidth=2*u;ctx.setLineDash([3*u,3*u]);ctx.beginPath();ctx.arc(X(e.x),Y(e.y),S.br*PX,0,7);ctx.stroke();ctx.setLineDash([]);}
+    const gw=S.gw,p=res.pts,c='#5ee3ff';ctx.save();ctx.globalAlpha=S.ga;ctx.lineCap='round';ctx.lineJoin='round';
+    if(stub){ctx.strokeStyle=c;ctx.lineWidth=2.5*gw*u;ctx.setLineDash([5*u,4*u]);poly(stub);ctx.setLineDash([]);
+      const a=stub[stub.length-2],b=stub[stub.length-1],an=Math.atan2(b.y-a.y,b.x-a.x),hx=X(b.x),hy=Y(b.y),k=7*Math.max(gw,.6)*u;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(hx+Math.cos(an)*k,hy+Math.sin(an)*k);ctx.lineTo(hx+Math.cos(an+2.5)*k,hy+Math.sin(an+2.5)*k);ctx.lineTo(hx+Math.cos(an-2.5)*k,hy+Math.sin(an-2.5)*k);ctx.closePath();ctx.fill();}
+    ctx.strokeStyle=c+'44';ctx.lineWidth=9*gw*u;poly(p);
+    ctx.strokeStyle=c;ctx.lineWidth=3*gw*u;poly(p);
+    if(S.gnum){ctx.font=`800 ${10*u}px "M PLUS Rounded 1c",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+      for(const q of p)if(q.b){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(X(q.x),Y(q.y),7*u,0,7);ctx.fill();ctx.fillStyle='#0c0a1c';ctx.fillText(q.b,X(q.x),Y(q.y)+.5*u);}}
     ctx.restore();
   }
-  W.chars.forEach((c,i)=>drawChar(c,i,u));
+  chars.forEach((c,i)=>drawChar(c,i,u));
   if(drag&&drag.kind==='aim'&&drag.moved){ctx.strokeStyle='rgba(255,207,74,.8)';ctx.lineWidth=2*u;ctx.beginPath();ctx.moveTo(X(drag.x0),Y(drag.y0));ctx.lineTo(X(drag.x),Y(drag.y));ctx.stroke();}
-  $('#hud').innerHTML=`<span>${type==='r'?'反射':'貫通'} ${ang.toFixed(1)}°</span>${opt.ab?'<span>AB</span>':''}${opt.aw?'<span>AW</span>':''}`;
-}
-function getC(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()||'#fff';}
-// ズレ始めた所から少し先までだけ描く（全部描くと盤面が線だらけになる）
-function cutPath(p,L){const out=[p[0]];let acc=0;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],d=Math.hypot(b.x-a.x,b.y-a.y);if(acc+d>=L){const t=(L-acc)/(d||1);out.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});return out;}acc+=d;out.push(b);}return out;}
-function poly(p){ctx.beginPath();ctx.moveTo(X(p[0].x),Y(p[0].y));for(let i=1;i<p.length;i++)ctx.lineTo(X(p[i].x),Y(p[i].y));ctx.stroke();}
-function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
-function drawBlock(o,u){
-  const x=X(o.x-o.w/2),y=Y(o.y-o.h/2),w=X(o.w),h=X(o.h),off=opt.ab||(o.kara&&!opt.kara);
-  rr(x+1,y+1,w-2,h-2,4*u);
-  if(off){ctx.setLineDash([4*u,4*u]);ctx.strokeStyle='rgba(200,195,240,.35)';ctx.lineWidth=1.2*u;ctx.stroke();ctx.setLineDash([]);}
-  else{const g=ctx.createLinearGradient(x,y,x,y+h);g.addColorStop(0,o.kara?'#8a5560':'#6b6888');g.addColorStop(1,o.kara?'#4a2a33':'#35324f');ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1*u;ctx.stroke();}
-  if(sel===o.id)selRing(o.x,o.y,o.w*.75,u);
-}
-function drawEnemy(o,u){
-  const x=X(o.x),y=Y(o.y),R=X(o.r*S.es);
-  const role=o.role==='b'?'#ff5470':o.role==='m'?'#ff9a3c':'#c86bff';
-  const tr=o.g;
-  ctx.beginPath();ctx.arc(x,y,R,0,7);
-  if(tr){ctx.setLineDash([5*u,5*u]);ctx.strokeStyle=role;ctx.lineWidth=1.6*u;ctx.stroke();ctx.setLineDash([]);}
-  else{const g=ctx.createRadialGradient(x-R*.3,y-R*.3,R*.1,x,y,R);g.addColorStop(0,role+'cc');g.addColorStop(1,role+'40');ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=role;ctx.lineWidth=2*u;ctx.stroke();}
-  if(o.dg&&!tr){const gd=res?res.gdir:1;ctx.strokeStyle='#ffcf4a';ctx.lineWidth=4*u;ctx.beginPath();ctx.arc(x,y,R+3*u,gd>0?-1.1:Math.PI-1.1,gd>0?1.1:Math.PI+1.1);ctx.stroke();}
-  for(const w of o.wk){const wx=X(w.x),wy=Y(w.y),s=7*u;
-    if(w.inner){ctx.setLineDash([3*u,3*u]);ctx.strokeStyle='#ffcf4a';ctx.lineWidth=2*u;ctx.beginPath();ctx.arc(wx,wy,X(.03),0,7);ctx.stroke();ctx.setLineDash([]);}
-    else{ctx.fillStyle='#ffcf4a';ctx.beginPath();ctx.moveTo(wx,wy-s);ctx.lineTo(wx+s*.9,wy+s*.6);ctx.lineTo(wx-s*.9,wy+s*.6);ctx.closePath();ctx.fill();ctx.strokeStyle='#5a3b00';ctx.lineWidth=1*u;ctx.stroke();}}
-  const fs=Math.max(9,Math.min(13,R/3.2/u))*u;ctx.font=`800 ${fs}px "M PLUS Rounded 1c",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.lineWidth=3*u;ctx.strokeStyle='rgba(12,10,28,.9)';const t=o.n+(o.tag?' '+o.tag:'')+(tr?'（透明）':'');
-  const tw=ctx.measureText(t).width,lx=clamp(x,X(0)+tw/2+3*u,X(1)-tw/2-3*u),ly=y+R+fs*.8>Y(S.A)-4?y-R-fs*.7:y+R+fs*.8;
-  ctx.strokeText(t,lx,ly);ctx.fillStyle='#fff';ctx.fillText(t,lx,ly);
-  if(sel===o.id)selRing(o.x,o.y,o.r*S.es+.012,u);
-}
-function drawZone(o,u){
-  const x=X(o.x),y=Y(o.y),R=X(o.r);ctx.lineWidth=1.6*u;
-  const k=o.k;
-  if(k==='panel'||k==='wc'||k==='launcher'||k==='cpanel'||k==='sword'){
-    const c={panel:'#9fe8ff',wc:'#ffffff',launcher:'#ff8fd8',cpanel:'#ff6b6b',sword:'#ffe07a'}[k];
-    rr(x-R,y-R,2*R,2*R,6*u);ctx.fillStyle=c+'33';ctx.fill();ctx.strokeStyle=c;ctx.stroke();
-    ctx.strokeStyle=c;ctx.lineWidth=2*u;ctx.beginPath();
-    if(k==='panel'){ctx.arc(x,y,R*.45,.3,Math.PI-.3);ctx.moveTo(x-R*.45,y-R*.05);ctx.arc(x,y,R*.45,Math.PI+.3,-.3);}
-    else if(k==='sword'){ctx.moveTo(x-R*.5,y+R*.5);ctx.lineTo(x+R*.5,y-R*.5);ctx.moveTo(x-R*.5,y+R*.1);ctx.lineTo(x-R*.1,y+R*.5);}
-    else if(k==='wc'){ctx.rect(x-R*.3,y-R*.3,R*.6,R*.6);}
-    else{ctx.moveTo(x,y-R*.5);ctx.lineTo(x,y+R*.5);ctx.moveTo(x-R*.35,y-R*.15);ctx.lineTo(x,y-R*.5);ctx.lineTo(x+R*.35,y-R*.15);}
-    ctx.stroke();
-  }else if(k==='mine'){ctx.fillStyle='#b6e35a';ctx.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8,rr2=i%2?R*.75:R*1.25;ctx.lineTo(x+Math.cos(a)*rr2,y+Math.sin(a)*rr2);}ctx.closePath();ctx.fill();ctx.fillStyle='#24300c';ctx.beginPath();ctx.arc(x,y,R*.35,0,7);ctx.fill();}
-  else if(k==='photon'){const g=ctx.createRadialGradient(x,y,0,x,y,R*2.2);g.addColorStop(0,'#fff8c8');g.addColorStop(.4,'#ffd84a');g.addColorStop(1,'rgba(255,216,74,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,R*2.2*(o.v>1?1.5:1),0,7);ctx.fill();if(o.v>1){ctx.fillStyle='#0c0a1c';ctx.font=`800 ${10*u}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('×'+o.v,x,y);}}
-  else if(k==='base'){ctx.strokeStyle='#d8dcef';ctx.lineWidth=4*u;ctx.beginPath();ctx.arc(x,y,R*.8,0,7);ctx.stroke();ctx.fillStyle='#22213a';ctx.beginPath();ctx.arc(x,y,R*.45,0,7);ctx.fill();}
-  else if(k==='warp'){const g=ctx.createRadialGradient(x,y,0,x,y,R);g.addColorStop(0,'#b06bff');g.addColorStop(1,'rgba(80,20,160,.15)');ctx.fillStyle=g;ctx.globalAlpha=opt.aw?.35:1;ctx.beginPath();ctx.arc(x,y,R,0,7);ctx.fill();ctx.globalAlpha=1;}
-  else if(k==='slow'){ctx.fillStyle='rgba(255,220,90,.10)';ctx.strokeStyle='rgba(255,220,90,.35)';ctx.beginPath();ctx.arc(x,y,R,0,7);ctx.fill();ctx.stroke();}
-  if(sel===o.id)selRing(o.x,o.y,o.r+.012,u);
+  $('#hud').innerHTML=`<span>${['1st','2nd','3rd','4th'][shooter]} ・ ${ang.toFixed(1)}°</span>`;
 }
 function drawChar(c,i,u){
-  const x=X(c.x),y=Y(c.y),me=i===W.shooter,hit=res&&res.st.ally.has(i);
+  const x=X(c.x),y=Y(c.y),me=i===shooter;
   ctx.fillStyle=me?'rgba(255,207,74,.12)':'rgba(255,255,255,.06)';ctx.beginPath();ctx.arc(x,y,X(VIS),0,7);ctx.fill();
-  ctx.strokeStyle=me?'#ffcf4a':hit?'#4cf0a0':'rgba(255,255,255,.7)';ctx.lineWidth=(me?3:2)*u;ctx.beginPath();ctx.arc(x,y,X(S.br),0,7);ctx.stroke();
-  ctx.fillStyle=me?'#ffcf4a':'#fff';ctx.font=`800 ${11*u}px "M PLUS Rounded 1c",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(['1st','2nd','3rd','4th'][i],x,y);
+  ctx.strokeStyle=me?'#ffcf4a':'rgba(255,255,255,.75)';ctx.lineWidth=(me?3:2)*u;ctx.beginPath();ctx.arc(x,y,X(BR),0,7);ctx.stroke();
+  ctx.font=`800 ${11*u}px "M PLUS Rounded 1c",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.lineWidth=3*u;ctx.strokeStyle='rgba(12,10,28,.85)';ctx.strokeText(['1st','2nd','3rd','4th'][i],x,y);
+  ctx.fillStyle=me?'#ffcf4a':'#fff';ctx.fillText(['1st','2nd','3rd','4th'][i],x,y);
 }
-function selRing(x,y,r,u){ctx.strokeStyle='#fff';ctx.lineWidth=2*u;ctx.setLineDash([4*u,3*u]);ctx.beginPath();ctx.arc(X(x),Y(y),X(r),0,7);ctx.stroke();ctx.setLineDash([]);}
 
 /* ---------- 操作 ---------- */
 let drag=null;
 function fpos(ev){const r=cv.getBoundingClientRect();return {x:(ev.clientX-r.left)/r.width,y:(ev.clientY-r.top)/r.width-MT};}
-function hitObj(p){
-  let best=null,bd=1e9;
-  for(const o of W.objs){const rad=o.k==='enemy'?o.r*S.es:o.k==='block'?o.w*.6:Math.max(o.r,.03);const d=Math.hypot(p.x-o.x,p.y-o.y);if(d<rad+.01&&d/rad<bd){bd=d/rad;best=o;}}
-  return best;
-}
 cv.addEventListener('pointerdown',ev=>{
   cv.setPointerCapture(ev.pointerId);const p=fpos(ev);
-  const ci=W.chars.findIndex(c=>Math.hypot(c.x-p.x,c.y-p.y)<Math.max(S.br*1.4,.05));
-  if(ci>=0){pushUndo();drag={kind:'char',i:ci,dx:W.chars[ci].x-p.x,dy:W.chars[ci].y-p.y};return;}
-  if(mode==='edit'){const o=hitObj(p);sel=o?o.id:null;renderEdit();if(o){pushUndo();drag={kind:'obj',o,dx:o.x-p.x,dy:o.y-p.y,px:o.x,py:o.y};}draw();return;}
+  let ci=-1,bd=Math.max(BR*1.4,.05);
+  chars.forEach((c,i)=>{const d=Math.hypot(c.x-p.x,c.y-p.y);if(d<bd){bd=d;ci=i;}});
+  if(ci>=0){pushUndo();drag={kind:'char',i:ci,dx:chars[ci].x-p.x,dy:chars[ci].y-p.y};return;}
   drag={kind:'aim',x0:p.x,y0:p.y,x:p.x,y:p.y,moved:false,a0:ang};
 });
 cv.addEventListener('pointermove',ev=>{
   if(!drag)return;const p=fpos(ev);
-  if(drag.kind==='char'){const c=W.chars[drag.i];c.x=clamp(p.x+drag.dx,S.br,1-S.br);c.y=clamp(p.y+drag.dy,S.br,S.A-S.br);outOfBlocks(c);recompute(false);}
-  else if(drag.kind==='obj'){drag.o.x=clamp(p.x+drag.dx,-.05,1.05);drag.o.y=clamp(p.y+drag.dy,-.05,S.A+.05);moveWeak(drag);recompute(false);}
-  else{drag.x=p.x;drag.y=p.y;const vx=drag.x0-p.x,vy=drag.y0-p.y;if(Math.hypot(vx,vy)>.02){drag.moved=true;ang=norm(Math.atan2(vx,-vy)*180/Math.PI);$('#angv').textContent=ang.toFixed(1)+'°';recompute(false);}else draw();}
+  if(drag.kind==='char'){const c=chars[drag.i];c.x=clamp(p.x+drag.dx,BR,1-BR);c.y=clamp(p.y+drag.dy,BR,A-BR);recompute();}
+  else{drag.x=p.x;drag.y=p.y;const vx=drag.x0-p.x,vy=drag.y0-p.y;if(Math.hypot(vx,vy)>.02){drag.moved=true;ang=norm(Math.atan2(vx,-vy)*180/Math.PI);$('#angv').textContent=ang.toFixed(1)+'°';recompute();}else draw();}
 });
-function moveWeak(d){const o=d.o;if(!o.wk||!o.wk.length)return;const ddx=o.x-d.px,ddy=o.y-d.py;for(const w of o.wk){w.x+=ddx;w.y+=ddy;}d.px=o.x;d.py=o.y;}
 cv.addEventListener('pointerup',ev=>{
   if(!drag)return;const p=fpos(ev);
-  if(drag.kind==='aim'&&!drag.moved){pushUndo();const c=W.chars[W.shooter];ang=norm(Math.atan2(p.x-c.x,-(p.y-c.y))*180/Math.PI);}
-  else if(drag.kind==='aim'){undoStack.push(JSON.stringify({objs:W.objs,chars:W.chars,ang:drag.a0,type,shooter:W.shooter}));}
-  drag=null;saveStage();renderControls();recompute(true);
+  if(drag.kind==='aim'&&!drag.moved){pushUndo();const c=chars[shooter];ang=norm(Math.atan2(p.x-c.x,-(p.y-c.y))*180/Math.PI);}
+  else if(drag.kind==='aim')undoStack.push(JSON.stringify({chars,shooter,ang:drag.a0}));
+  drag=null;after();
 });
 cv.addEventListener('pointercancel',()=>{drag=null;draw();});
-// キャラはブロックに重なれない（ゲームと同じ）。重なったら一番浅い方向へ押し出す
-function outOfBlocks(c){
-  for(let it=0;it<8;it++){let moved=false;
-    for(const o of W.objs){if(o.k!=='block')continue;const hx=o.w/2+S.br,hy=o.h/2+S.br,dx=c.x-o.x,dy=c.y-o.y;
-      if(Math.abs(dx)<hx&&Math.abs(dy)<hy){const px=hx-Math.abs(dx),py=hy-Math.abs(dy);if(px<py)c.x+=(dx<0?-1:1)*(px+.001);else c.y+=(dy<0?-1:1)*(py+.001);moved=true;}}
-    c.x=clamp(c.x,S.br,1-S.br);c.y=clamp(c.y,S.br,S.A-S.br);if(!moved)break;}
-}
-function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
-function norm(a){a%=360;return a<0?a+360:a;}
+function after(){saveG();renderControls();recompute();}
 
 document.addEventListener('click',ev=>{
   const t=ev.target.closest('button');if(!t)return;
-  if(t.dataset.q){const q=QUESTS.find(q=>q.id===t.dataset.q);if(q!==Q){Q=q;ST=Q.stages[0];go();}return;}
-  if(t.dataset.s){ST=Q.stages.find(s=>s.id===t.dataset.s);go();return;}
   if(t.dataset.da){pushUndo();ang=norm(ang+parseFloat(t.dataset.da));after();return;}
-  if(t.dataset.sh){pushUndo();W.shooter=+t.dataset.sh;after();return;}
-  if(t.dataset.add){pushUndo();addObj(t.dataset.add);after();return;}
+  if(t.dataset.sh){pushUndo();shooter=+t.dataset.sh;after();return;}
   const id=t.id;
-  if(id==='tR'||id==='tP'){pushUndo();type=id==='tR'?'r':'p';after();}
-  else if(id==='gB'||id==='gD'){S.guide=id==='gB'?'b':'d';store.set('settings',S);renderControls();recompute(true);}
-  else if(id==='mAim'||id==='mEdit'){mode=id==='mAim'?'aim':'edit';sel=null;renderControls();draw();}
-  else if(id==='undo'){const u=undoStack.pop();if(u){const v=JSON.parse(u);W.objs=v.objs;W.chars=v.chars;ang=v.ang;type=v.type;W.shooter=v.shooter;after();}}
-  else if(id==='resetStage'){pushUndo();store.del('stage.'+stageKey());const keep=undoStack;loadStage();undoStack=keep;renderControls();recompute(true);}
-  else if(id==='resetAll'){for(const q of QUESTS){store.del('q.'+q.id);for(const s of q.stages)store.del('stage.'+q.id+'-'+s.id);}store.del('settings');Object.assign(S,DEF);loadStage();renderControls();recompute(true);}
-  else if(id==='dup'){const o=W.objs.find(o=>o.id===sel);if(o){pushUndo();const c=JSON.parse(JSON.stringify(o));c.id='u'+Date.now();c.x+=.04;c.y+=.04;for(const w of c.wk||[]){w.x+=.04;w.y+=.04;}W.objs.push(c);sel=c.id;after();}}
-  else if(id==='del'){pushUndo();W.objs=W.objs.filter(o=>o.id!==sel);sel=null;after();}
-  else if(id==='eWk'){const o=W.objs.find(o=>o.id===sel);if(o){pushUndo();o.wk.push({x:o.x,y:o.y-o.r,inner:false});after();}}
-  else if(id==='eWkC'){const o=W.objs.find(o=>o.id===sel);if(o){pushUndo();o.wk=[];after();}}
+  if(id==='undo'){const s=undoStack.pop();if(s){const v=JSON.parse(s);chars=v.chars;shooter=v.shooter;ang=v.ang;after();}}
   else if(id==='readChars'){if(img)applyCharDetect(img);else{const m=$('#charMsg');m.className='calmsg ng';m.textContent='先にスクショを選んでください。';m.hidden=false;}}
-  else if(id==='shotClear'){img=null;shot=null;lastPanel=null;$('#calMsg').hidden=true;$('#charMsg').hidden=true;$('#shot').value='';draw();}
-  else if(id==='gLook'||id==='gStd'){Object.assign(S,id==='gLook'?{gw:.4,ga:.5,gnum:false}:{gw:1,ga:1,gnum:true});store.set('settings',S);renderControls();draw();}
-  else if(id==='preAuto'){if(img)applyAutoCal(img);else{cal={...cal,t:14.1,b:66,l:0,r:100};saveCal();}}
+  else if(id==='shotClear'){img=null;lastPanel=null;$('#calMsg').hidden=true;$('#charMsg').hidden=true;$('#shot').value='';draw();}
+  else if(id==='gLook'||id==='gStd'){Object.assign(S,id==='gLook'?{gw:.4,ga:.5,gnum:false}:{gw:1,ga:1,gnum:true});saveS();renderControls();draw();}
+  else if(id==='preAuto'){if(img){applyAutoCal(img);applyCharDetect(img,true);}else{const m=$('#calMsg');m.className='calmsg ng';m.textContent='先にスクショを選んでください。';m.hidden=false;}}
   else if(id==='calUp'||id==='calDown'){const d=id==='calUp'?.1:-.1;cal={...cal,t:+(cal.t+d).toFixed(2),b:+(cal.b+d).toFixed(2)};saveCal();}
-  else if(id==='preCrop'){cal={...cal,t:img?Math.max(0,100-100*S.A*img.naturalWidth/img.naturalHeight):10,b:100,l:0,r:100};saveCal();}
-  else if(id==='fitA'){if(img){S.A=clamp(((cal.b-cal.t)/100*img.naturalHeight)/((cal.r-cal.l)/100*img.naturalWidth),1.08,1.2);store.set('settings',S);renderControls();size();recompute(true);}}
 });
-function after(){saveStage();renderControls();recompute(true);}
-function addObj(k){
-  const id='u'+Date.now(),x=.5,y=S.A/2;
-  if(k==='enemy')W.objs.push({k,id,n:'敵',x,y,r:.08,wk:[]});
-  else if(k==='block')W.objs.push({k,id,x,y,w:.122,h:.122});
-  else W.objs.push({k,id,x,y,r:({panel:.058,sword:.055,mine:.026,photon:.02,base:.055,warp:.055,wc:.058})[k]});
-  sel=id;
-}
 document.addEventListener('input',ev=>{
   const t=ev.target,id=t.id,v=parseFloat(t.value);
-  const o=W.objs.find(o=>o.id===sel);
-  if(id==='len'){S.len=v;$('#lenv').textContent='×'+v.toFixed(1);}
-  else if(id==='nb'){S.nb=Math.round(v);$('#nbv').textContent=S.nb+'反射';}
-  else if(id==='gw'||id==='ga'){S[id]=v;$('#'+id+'v').textContent=Math.round(v*100)+'%';store.set('settings',S);draw();return;}
-  else if(id==='sA'){S.A=v;document.documentElement.style.setProperty('--A',v+MT+MB);requestAnimationFrame(size);}
-  else if(id==='sBr')S.br=v;else if(id==='sEs')S.es=v;else if(id==='sJ')S.jit=v;
-  else if(id==='eName'&&o){o.n=t.value;draw();saveStage();return;}
-  else if(id==='eR'&&o){o.r=v;t.nextElementSibling.textContent=v.toFixed(3);}
-  else if(id==='bW'&&o){o.w=o.h=v;t.nextElementSibling.textContent=v.toFixed(3);}
-  else if(/^c[TBLRO]$/.test(id)){cal[id[1].toLowerCase()]=v;saveCal();return;}
-  else return;
-  if(/^s/.test(id)){$('#'+id+'v').textContent=v.toFixed(id==='sBr'?4:id==='sA'?3:id==='sJ'?1:2);}
-  store.set('settings',S);saveStage();recompute(false);
+  if(id==='nb'){S.nb=Math.round(v);$('#nbv').textContent=S.nb+'回';saveS();recompute();}
+  else if(id==='gw'||id==='ga'){S[id]=v;$('#'+id+'v').textContent=Math.round(v*100)+'%';saveS();draw();}
+  else if(/^c[TBLRO]$/.test(id)){cal[id[1].toLowerCase()]=v;saveCal();}
 });
 document.addEventListener('change',ev=>{
-  const t=ev.target,id=t.id,o=W.objs.find(o=>o.id===sel);
-  if(id==='oIrr'){S.irr=t.checked;store.set('settings',S);}
-  else if(id==='oNum'){S.gnum=t.checked;store.set('settings',S);draw();return;}
-  else if(id==='oDecel'){S.decel=t.checked;store.set('settings',S);}
-  else if(id==='oAB'||id==='oAW'||id==='oKara'){opt[{oAB:'ab',oAW:'aw',oKara:'kara'}[id]]=t.checked;store.set('q.'+Q.id,opt);}
-  else if(id==='eG'&&o){pushUndo();o.g=t.checked;saveStage();}
-  else if(id==='eDg'&&o){pushUndo();o.dg=t.checked;saveStage();}
-  else if(id==='bK'&&o){pushUndo();o.kara=t.checked;saveStage();}
-  else if(id==='shot'&&t.files[0]){const f=t.files[0],u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{img=im;applyAutoCal(im);const cm=$('#charMsg');cm.className='calmsg';cm.textContent='1st〜4th の位置と手番を読み取っています…';cm.hidden=false;setTimeout(()=>applyCharDetect(im),30);};im.src=u;return;}
-  else if(id==='len'||id==='nb'||/^s[A-Z]/.test(id)||/^c[TBLRO]$/.test(id)||id==='eR'||id==='bW'){recompute(true);return;}
-  else return;
-  recompute(true);
+  const t=ev.target,id=t.id;
+  if(id==='oNum'){S.gnum=t.checked;saveS();draw();}
+  else if(id==='shot'&&t.files[0]){const f=t.files[0],u=URL.createObjectURL(f);const im=new Image();
+    im.onload=()=>{img=im;applyAutoCal(im);const cm=$('#charMsg');cm.className='calmsg';cm.textContent='1st〜4th の位置と手番を読み取っています…';cm.hidden=false;setTimeout(()=>applyCharDetect(im),30);};
+    im.onerror=()=>{const m=$('#calMsg');m.className='calmsg ng';m.textContent='この画像は開けませんでした。スクショの写真（PNG か JPEG）を選んでください。';m.hidden=false;};
+    im.src=u;}
+});
+document.addEventListener('keydown',ev=>{
+  if(ev.target.matches('input,textarea'))return;
+  if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){pushUndo();ang=norm(ang+(ev.key==='ArrowLeft'?-1:1)*(ev.shiftKey?1:.1));after();ev.preventDefault();}
+  else if(ev.key==='z'&&(ev.ctrlKey||ev.metaKey)){$('#undo').click();}
 });
 function saveCal(){store.set('cal',cal);renderControls();draw();}
-/* スクショの壁を自動で見つける。
+
+/* ---------- スクショの壁を自動で見つける ----------
    盤面のすぐ下にある金色のHPパネルの上端を探し、下の壁＝その 0.0102W 上、上の壁＝下の壁から 縦横比×W 上。
-   左右の壁は盤面の左右端（パネルが画面幅いっぱいなら画面の端）。端末の縦長さやノッチの有無に左右されない。 */
+   左右の壁は盤面の左右端（パネルが画面幅いっぱいなら画面の端）。端末の縦長さやノッチの有無に左右されない。
+   「マップクリア HP回復！」などの文字がパネルの上端の真ん中に重なっていても、左右の端の黄色で見つける。
+   それでも見つからない時は、同じ大きさのスクショで前にうまくいった位置（iPhone 17 は実機で測った位置）を使う。 */
+const KNOWN_PANEL={'1206x2622':{top:1817,l:0,r:1}};
 function findPanel(im){
-  // 横だけ縮めて（縦は原寸）1行ずつ調べる。HPパネルの上端は「明るい黄色で、横一面ほぼ同じ色」の帯（約0.01W）
   const iw=im.naturalWidth,ih=im.naturalHeight,sw=270;
   const c=document.createElement('canvas');c.width=sw;c.height=ih;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,iw,ih,0,0,sw,ih);
   const d=x.getImageData(0,0,sw,ih).data;
   const yel=i=>{const r=d[i],g=d[i+1],b=d[i+2];return r>200&&g>165&&b<130&&r-b>100;};
-  const a=Math.round(sw*.2),b=Math.round(sw*.8);
-  const good=y=>{let n=0,sg=0,sg2=0;for(let xx=a;xx<b;xx++){const i=(y*sw+xx)*4;if(yel(i))n++;const g=d[i+1];sg+=g;sg2+=g*g;}
-    const m=b-a,sd=Math.sqrt(Math.max(0,sg2/m-(sg/m)**2));return n/m>=.92&&sd<=22;};
-  const need=Math.max(3,Math.round(.004*iw));let top=-1,run=0;
-  for(let y=Math.round(ih*.3);y<ih;y++){if(good(y)){run++;if(run>=need){top=y-run+1;break;}}else run=0;}
+  const a=Math.round(sw*.2),b=Math.round(sw*.8),e0=Math.round(sw*.02),e1=Math.round(sw*.98),z=Math.round(sw*.16);
+  const sdOk=(s,s2,n)=>n>0&&Math.sqrt(Math.max(0,s2/n-(s/n)**2))<=22;
+  // 1：真ん中 6 割がほぼ全部同じ黄色　2：左右の端（2〜18%・82〜98%）が黄色で、全体の 6 割以上が同じ黄色
+  const rowKind=y=>{
+    let n=0,sg=0,sg2=0;for(let xx=a;xx<b;xx++){const i=(y*sw+xx)*4;if(yel(i))n++;const g=d[i+1];sg+=g;sg2+=g*g;}
+    if(n/(b-a)>=.92&&sdOk(sg,sg2,b-a))return 1;
+    let nl=0,nr=0,na=0,yg=0,yg2=0;
+    for(let xx=e0;xx<e1;xx++){const i=(y*sw+xx)*4;if(!yel(i))continue;na++;const g=d[i+1];yg+=g;yg2+=g*g;if(xx<e0+z)nl++;else if(xx>=e1-z)nr++;}
+    return nl>=.9*z&&nr>=.9*z&&na>=.6*(e1-e0)&&sdOk(yg,yg2,na)?2:0;
+  };
+  const need=Math.max(3,Math.round(.004*iw));let top=-1,run=0,kinds=0;
+  for(let y=Math.round(ih*.3);y<ih;y++){const k=rowKind(y);if(k){run++;kinds|=k;if(run>=need){top=y-run+1;break;}}else{run=0;kinds=0;}}
   if(top<0)return null;
-  // 左右の端：帯の行で、真ん中から黄色が続く所まで
-  const yy=top+Math.min(2,need-1);let L=Math.round(sw/2),R=L;
-  const isY=xx=>yel((yy*sw+xx)*4)||yel(((yy+1)*sw+xx)*4);
-  while(L>0&&(isY(L-1)||isY(L-2)))L--;while(R<sw-1&&(isY(R+1)||isY(R+2)))R++;
+  const yy=top+Math.min(2,need-1),isY=xx=>xx>=0&&xx<sw&&(yel((yy*sw+xx)*4)||yel(((yy+1)*sw+xx)*4));
+  let L,R;
+  if(kinds&2){L=0;while(L<sw/2&&!(isY(L)&&isY(L+1)&&isY(L+2)))L++;R=sw-1;while(R>sw/2&&!(isY(R)&&isY(R-1)&&isY(R-2)))R--;}
+  else{L=R=Math.round(sw/2);while(L>0&&(isY(L-1)||isY(L-2)))L--;while(R<sw-1&&(isY(R+1)||isY(R+2)))R++;}
   let l=L/sw,r=(R+1)/sw;if(l<.03)l=0;if(r>.97)r=1;
-  const Wp=(r-l)*iw;if(top-1.25*Wp< -.02*ih)return null; // 盤面が画面に入りきらない → パネルではない
+  const Wp=(r-l)*iw;if(Wp<.5*iw||top-1.25*Wp< -.02*ih)return null; // 盤面が画面に入りきらない → パネルではない
   return {top,l,r};
 }
 function applyAutoCal(im){
-  const iw=im.naturalWidth,ih=im.naturalHeight,m=$('#calMsg');let p=null;
+  const iw=im.naturalWidth,ih=im.naturalHeight,key=iw+'x'+ih,m=$('#calMsg'),memo=store.get('panels',{});
+  let p=null,how='';
   try{p=findPanel(im);}catch(e){p=null;}
+  if(p){how='auto';memo[key]={top:p.top,l:p.l,r:p.r};store.set('panels',memo);}
+  else if(memo[key]||KNOWN_PANEL[key]){p={...(memo[key]||KNOWN_PANEL[key])};how='memo';}
   lastPanel=p;
-  if(p){const Wp=(p.r-p.l)*iw,bot=p.top-.0102*Wp,top=bot-S.A*Wp;
-    cal={...cal,l:+(p.l*100).toFixed(2),r:+(p.r*100).toFixed(2),t:+(top/ih*100).toFixed(2),b:+(bot/ih*100).toFixed(2)};
-    m.className='calmsg';m.textContent='HPパネルを見つけて、壁の位置を自動で合わせました。ずれていたら「枠ごと ▲▼」で直せます。';}
-  else if(ih/iw<1.45){cal={...cal,l:0,r:100,t:Math.max(0,100-100*S.A*iw/ih),b:100};
-    m.className='calmsg ng';m.textContent='盤面だけの画像として合わせました（下の端＝下の壁）。ずれていたら「手で細かく合わせる」で直せます。';}
+  if(p){const Wp=(p.r-p.l)*iw,bot=p.top-.0102*Wp,top=bot-A*Wp;
+    cal={...cal,l:+(p.l*100).toFixed(3),r:+(p.r*100).toFixed(3),t:+(top/ih*100).toFixed(3),b:+(bot/ih*100).toFixed(3)};
+    m.className='calmsg';
+    m.textContent=how==='auto'?'HPパネルを見つけて、壁の位置を自動で合わせました（赤い枠が壁）。':'HPパネルの上端が文字などで隠れていたので、同じ大きさのスクショの位置で壁を合わせました（赤い枠が壁）。ずれていたら「壁がずれている時」で直せます。';}
+  else if(ih/iw<1.45){cal={...cal,l:0,r:100,t:Math.max(0,100-100*A*iw/ih),b:100};
+    m.className='calmsg ng';m.textContent='盤面だけの画像として合わせました（下の端＝下の壁）。ずれていたら「壁がずれている時」で直せます。';}
   else{cal={...cal,l:0,r:100,t:14.1,b:66};
-    m.className='calmsg ng';m.textContent='HPパネルが見つからなかったので、標準の位置に置きました。「手で細かく合わせる」で上下の壁を合わせてください。';}
+    m.className='calmsg ng';m.textContent='HPパネルが見つからなかったので、標準の位置に置きました。「壁がずれている時」で上下の壁を合わせてください。';}
   m.hidden=false;saveCal();
 }
 // 型：ラベルの平均画像（横 150 / 300 用）。各 [幅, 高さ, 明るさの型, 鮮やかさの型]（int8 を base64、-128＝型の外）
@@ -1084,46 +442,28 @@ function findTurn(im,p){
   const o=[...cnt].sort((a,b)=>a-b);
   return (o[3]-o[2]>=3&&o[3]-(o[1]+o[2])/2>=5)?cnt.indexOf(o[3]):-1;
 }
-// 読み取った位置をキャラに反映する
+// 読み取った位置をキャラに反映する（ブロックの上でも、読んだ位置にそのまま置く）
 function applyCharDetect(im,quiet){
   const iw=im.naturalWidth,ih=im.naturalHeight,L=cal.l/100*iw,R=cal.r/100*iw,T=cal.t/100*ih,B=cal.b/100*ih,Wp=R-L;
   let labs=[],turn=-1;
   try{if(Wp>100&&B>T)labs=findLabels(im,L,T,Wp,B);}catch(e){labs=[];}
   try{turn=findTurn(im,lastPanel);}catch(e){turn=-1;}
   const nm=['1st','2nd','3rd','4th'],m=$('#charMsg');
-  if(!labs.length&&turn<0){if(!quiet){m.className='calmsg ng';m.textContent='1st〜4th の文字が見つからなかったので、キャラの位置はそのままです。キャラをドラッグして合わせてください。';m.hidden=false;}return false;}
+  if(!labs.length&&turn<0){if(!quiet){m.className='calmsg ng';m.textContent='1st〜4th の文字が見つからなかったので、キャラの位置はそのままです。キャラをドラッグして合わせてください。';m.hidden=false;}after();return false;}
   pushUndo();
-  const ky=(B-T)/Wp/S.A;   // 盤面の縦の縮尺（自動合わせなら 1）
-  for(const q of labs){const c=W.chars[q.i];if(!c)continue;
-    c.x=clamp(q.fx+LBL.DX,S.br,1-S.br);c.y=clamp(q.fy/ky+LBL.DY,S.br,S.A-S.br);outOfBlocks(c);}
-  if(turn>=0)W.shooter=turn;
+  const ky=(B-T)/Wp/A;   // 盤面の縦の縮尺（自動合わせなら 1）
+  for(const q of labs){const c=chars[q.i];if(!c)continue;c.x=clamp(q.fx+LBL.DX,BR,1-BR);c.y=clamp(q.fy/ky+LBL.DY,BR,A-BR);}
+  if(turn>=0)shooter=turn;
   const found=labs.map(q=>nm[q.i]),miss=nm.filter(n=>!found.includes(n));
   let t=found.length?`${found.join('・')} の位置を読み取りました（${found.length}/4）。`:'';
   if(miss.length&&found.length)t+=`${miss.join('・')} は見つからなかったので前の位置のままです（ドラッグで直せます）。`;
   if(!found.length)t+='キャラの文字は見つからなかったので位置はそのままです。';
-  t+=turn>=0?`手番は ${nm[turn]}（HPパネルで飛び出している顔）にしました。`:'手番は読み取れなかったので、下の 1st〜4th で選んでください。';
+  t+=turn>=0?`手番は ${nm[turn]}（HPパネルで飛び出している顔）にしました。`:'手番は読み取れなかったので、「撃つキャラ」で選んでください。';
   m.className=found.length===4&&turn>=0?'calmsg':'calmsg ng';m.textContent=t;m.hidden=false;
   after();return true;
 }
-document.addEventListener('keydown',ev=>{
-  if(ev.target.matches('input,textarea'))return;
-  if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ang=norm(ang+(ev.key==='ArrowLeft'?-1:1)*(ev.shiftKey?1:.1));after();ev.preventDefault();}
-  else if(ev.key==='r'){type=type==='r'?'p':'r';after();}
-  else if((ev.key==='z'&&(ev.ctrlKey||ev.metaKey))){$('#undo').click();}
-});
-function go(){
-  location.hash=Q.id+'-'+ST.id;store.set('last',{q:Q.id,s:ST.id});
-  loadStage();renderTabs();renderInfo();renderControls();size();recompute(true);
-  const a=document.querySelector('.st[aria-pressed=true]');if(a)a.scrollIntoView({block:'nearest',inline:'center'});
-}
-function fromHash(){
-  const h=(location.hash||'').slice(1),last=store.get('last',null);
-  const [qi,si]=h?h.split('-'):last?[last.q,last.s]:['e','s1'];
-  Q=QUESTS.find(q=>q.id===qi)||QUESTS[0];ST=Q.stages.find(s=>s.id===si)||Q.stages[0];
-}
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==Q.id+'-'+ST.id){fromHash();go();}});
 const ro=new ResizeObserver(()=>size());ro.observe(cv);
-fromHash();go();
+renderControls();size();recompute();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
 }
 </script>
