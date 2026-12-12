@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>星墓ガイド 第3期</title>
-<meta name="claude:search" content="モンストのバトル画面のスクショを読み込むと、壁の位置と 1st〜4th の位置・手番を自動で合わせ、引っ張った角度のガイド線（壁・ブロック・からくりブロック、反射なら置いた敵でも跳ね返る。撃種変化パネルで反射⇔貫通が切り替わる）とビジョンベースの分身の線をスクショの上に重ねて表示する非公式ツール。破界の星墓 第3期向け。">
+<meta name="claude:search" content="モンストのバトル画面のスクショを読み込むと、壁の位置と 1st〜4th の位置・手番を自動で合わせ、引っ張った角度のガイド線（壁・ブロック・からくりブロック、反射なら HP ゲージから読んだ敵でも跳ね返る。撃種変化パネルで反射⇔貫通が切り替わる）とビジョンベースの分身の線をスクショの上に重ねて表示する非公式ツール。破界の星墓 第3期向け。">
 <meta name="theme-color" content="#0c0a1c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -82,7 +82,7 @@ footer{color:var(--dim);font-size:13px;line-height:1.6}
 <header>
   <div class="top">
     <h1>星墓ガイド<small>反射・貫通のガイド</small></h1>
-    <span class="badge">非公式 ・ <span class="ver">v13</span></span>
+    <span class="badge">非公式 ・ <span class="ver">v14</span></span>
   </div>
 </header>
 <main>
@@ -130,11 +130,11 @@ footer{color:var(--dim);font-size:13px;line-height:1.6}
     </section>
     <section class="card" aria-label="敵">
       <h2>敵（反射で跳ね返る）</h2>
-      <div class="row"><button class="btn" id="enEdit" aria-pressed="false">敵を置く・動かす</button><button class="btn" id="enDel">選んだ敵を消す</button><button class="btn" id="enClear">全部消す</button></div>
+      <div class="row"><button class="btn" id="enEdit" aria-pressed="false">敵を置く・動かす</button><button class="btn" id="enDel">選んだ敵を消す</button><button class="btn" id="enRead">読み直す</button><button class="btn" id="enClear">全部消す</button></div>
       <p class="calmsg" id="enMsg" hidden></p>
       <p class="dim" id="enHelp" style="margin:4px 0" hidden>編集中：何もない所をタップ＝敵を置く ／ 敵をタップ＝選ぶ ／ ドラッグ＝動かす ／ 選んだ敵の右の白い丸をドラッグ＝大きさ。終わったらもう一度ボタンを押してください。</p>
       <div class="rl"><span id="enSizeL">敵の大きさ</span><input type="range" id="enSize" min="0.02" max="0.3" step="0.0025"><output id="enSizev"></output></div>
-      <p class="dim" style="margin:4px 0 0">反射のキャラは敵で跳ね返るので、跳ね返らせたい敵を置いてください（スクショからは読みません）。赤い円が敵の当たり判定で、円で跳ね返ります（当たった所の向きで反射）。貫通の時はすり抜けます（線が全部貫通の時は円が点線）。敵の大きさは敵ごとに違うので、体の大きさに合わせてください。</p>
+      <p class="dim" style="margin:4px 0 0">スクショの敵の HP ゲージを読み取って、その上に敵の円（半径 8%＝雑魚の丸い枠の大きさ）を置きます。反射の時はこの円で跳ね返り（当たった所の向きで反射）、貫通の時はすり抜けます（線が全部貫通の時は円が点線）。<b>ボスなど大きい敵は、円の右の白い丸をドラッグして体に合わせてください。</b>ゲージが数字やエフェクトで隠れた敵は読めないので、足りない敵はタップで置いてください。</p>
     </section>
     <section class="card" aria-label="撃種変化パネル">
       <h2>撃種変化パネル</h2>
@@ -159,9 +159,9 @@ footer{color:var(--dim);font-size:13px;line-height:1.6}
       <p class="dim" style="margin:4px 0 0">撃ったキャラが最初にふれたベース<b>以外</b>の全部のベースから、そのときと同じ向きに分身（金色の線）が出ます（1 ターンに 1 回）。分身も壁で跳ね返ります。分身の長さはキャラのスピードで変わるので、合わなければ調整してください（「縦 5 本」＝上下の壁の間を 5 回走るくらい）。</p>
     </section>
     <footer class="card">
-      <p style="margin:0 0 6px"><b>計算のしかた</b>：跳ね返りは<b>壁・ブロック・敵（反射の時だけ）</b>で計算します（ワープや、剣・金色のパネルでは曲がりません）。ブロックは 0.125 四方の四角で、判定は上面だけ（見た目の手前の影は含まない）。玉も四角として当てるので、ブロックの角に当たってもイレギュラーバウンドせず、面の向きに跳ね返ります（画面録画で、角の近くに当たっても角度が変わらないことを確認）。からくりブロックは上がっている時だけ跳ね返します。敵は置いた円で、当たった所の向きで跳ね返ります（円の大きさは自分で合わせる）。撃種変化パネルは 0.125 四方で、玉が少しでもふれたら反射⇔貫通が切り替わるとして計算します（1 枚 1 ターン 1 回。どこまで乗れば踏んだことになるかは公式の情報がなく、録画でも確かめられなかったので目安）。玉の判定の半径は盤面の横幅の 4.6%、キャラの位置は「1st〜4th」の文字の 5.27% 下（横に 0.22% 右）を玉の中心として読みます。どれも iPhone の画面録画（60 コマ/秒）で、壁とブロックに跳ね返る瞬間の位置を 30 か所ほど測って決めた値です（ずれは盤面の横幅の 0.1% 程度）。盤面の縦横比は 1.125（8:9）。ビジョンベースは、玉がベースの輪（半径 6.2%）にふれた時に発動するとして計算します（攻略動画で、輪にふれた直後に分身が出ることを確認）。分身の長さは公式の数値がないので目安です。</p>
+      <p style="margin:0 0 6px"><b>計算のしかた</b>：跳ね返りは<b>壁・ブロック・敵（反射の時だけ）</b>で計算します（ワープや、剣・金色のパネルでは曲がりません）。ブロックは 0.125 四方の四角で、判定は上面だけ（見た目の手前の影は含まない）。玉も四角として当てるので、ブロックの角に当たってもイレギュラーバウンドせず、面の向きに跳ね返ります（画面録画で、角の近くに当たっても角度が変わらないことを確認）。からくりブロックは上がっている時だけ跳ね返します。敵はスクショの HP ゲージから読んだ円で、当たった所の向きで跳ね返ります（雑魚の丸い枠に合わせて、円の中心はゲージの 8.5% 上・半径 8%。ボスなど大きい敵は円の大きさを自分で合わせてください。敵の判定が見た目の丸い枠と同じかは、録画では確かめられていません）。撃種変化パネルは 0.125 四方で、玉が少しでもふれたら反射⇔貫通が切り替わるとして計算します（1 枚 1 ターン 1 回。どこまで乗れば踏んだことになるかは公式の情報がなく、録画でも確かめられなかったので目安）。玉の判定の半径は盤面の横幅の 4.6%、キャラの位置は「1st〜4th」の文字の 5.27% 下（横に 0.22% 右）を玉の中心として読みます。どれも iPhone の画面録画（60 コマ/秒）で、壁とブロックに跳ね返る瞬間の位置を 30 か所ほど測って決めた値です（ずれは盤面の横幅の 0.1% 程度）。盤面の縦横比は 1.125（8:9）。ビジョンベースは、玉がベースの輪（半径 6.2%）にふれた時に発動するとして計算します（攻略動画で、輪にふれた直後に分身が出ることを確認）。分身の長さは公式の数値がないので目安です。</p>
       <p style="margin:0">モンスターストライクは株式会社MIXIの商標です。このページは個人の非公式ツールです。</p>
-      <p class="verline">バージョン <b class="ver">v13</b>（<span class="verdate">2026-12-12</span> 更新）。新しい版が出ると、開き直した時に自動で入れ替わります。</p>
+      <p class="verline">バージョン <b class="ver">v14</b>（<span class="verdate">2026-12-12</span> 更新）。新しい版が出ると、開き直した時に自動で入れ替わります。</p>
     </footer>
   </div>
 </main>
@@ -459,6 +459,7 @@ document.addEventListener('click',ev=>{
   if(id==='undo'){const s=undoStack.pop();if(s){const v=JSON.parse(s);chars=v.chars;shooter=v.shooter;ang=v.ang;if(v.bases)bases=v.bases;if(v.blocks)blocks=v.blocks;if(v.ens)ens=v.ens;if(v.pans)pans=v.pans;if(v.kinds)kinds=v.kinds;if(selEn>=ens.length)selEn=-1;after();}}
   else if(EDITS[id]){const m=EDITS[id];edit=edit===m?null:m;if(m==='en'&&edit&&selEn<0&&ens.length)selEn=ens.length-1;renderControls();draw();}
   else if(id==='enDel'){if(ens[selEn]){pushUndo();ens.splice(selEn,1);selEn=ens.length?Math.min(selEn,ens.length-1):-1;after();}else enSay('消す敵を盤面でタップして選んでください（「敵を置く・動かす」を押してから）。',true);}
+  else if(id==='enRead'){if(img)applyEnemyDetect(img);else enSay('先にスクショを選んでください。',true);}
   else if(id==='enClear'){if(ens.length){pushUndo();ens=[];selEn=-1;after();enSay('敵を全部消しました（「元に戻す」で戻せます）。',false);}}
   else if(id==='pnClear'){if(pans.length){pushUndo();pans=[];after();pnSay('パネルを全部消しました（「元に戻す」で戻せます）。',false);}}
   else if(id==='pnRead'){if(img)applyPanelDetect(img);else pnSay('先にスクショを選んでください。',true);}
@@ -469,7 +470,7 @@ document.addEventListener('click',ev=>{
   else if(id==='readChars'){if(img)applyCharDetect(img);else{const m=$('#charMsg');m.className='calmsg ng';m.textContent='先にスクショを選んでください。';m.hidden=false;}}
   else if(id==='shotClear'){img=null;lastPanel=null;$('#calMsg').hidden=true;$('#charMsg').hidden=true;$('#vbMsg').hidden=true;$('#bkMsg').hidden=true;$('#enMsg').hidden=true;$('#pnMsg').hidden=true;$('#shot').value='';draw();}
   else if(id==='gLook'||id==='gStd'){Object.assign(S,id==='gLook'?{gw:.4,ga:.5,gnum:false}:{gw:1,ga:1,gnum:true});saveS();renderControls();draw();}
-  else if(id==='preAuto'){if(img){applyAutoCal(img);applyCharDetect(img,true);detectAll(img,false);}else{const m=$('#calMsg');m.className='calmsg ng';m.textContent='先にスクショを選んでください。';m.hidden=false;}}
+  else if(id==='preAuto'){if(img){applyAutoCal(img);applyCharDetect(img,true);detectAll(img);}else{const m=$('#calMsg');m.className='calmsg ng';m.textContent='先にスクショを選んでください。';m.hidden=false;}}
   else if(id==='calUp'||id==='calDown'){const d=id==='calUp'?.1:-.1;cal={...cal,t:+(cal.t+d).toFixed(2),b:+(cal.b+d).toFixed(2)};saveCal();}
 });
 document.addEventListener('input',ev=>{
@@ -486,7 +487,7 @@ document.addEventListener('change',ev=>{
   else if(id==='vbOn'){S.vb=t.checked;saveS();recompute();}
   else if(id==='abOn'){S.ab=t.checked;saveS();recompute();}
   else if(id==='shot'&&t.files[0]){const f=t.files[0],u=URL.createObjectURL(f);const im=new Image();
-    im.onload=()=>{img=im;applyAutoCal(im);const cm=$('#charMsg');cm.className='calmsg';cm.textContent='1st〜4th の位置と手番を読み取っています…';cm.hidden=false;setTimeout(()=>{applyCharDetect(im);detectAll(im,true);},30);};
+    im.onload=()=>{img=im;applyAutoCal(im);const cm=$('#charMsg');cm.className='calmsg';cm.textContent='1st〜4th の位置と手番を読み取っています…';cm.hidden=false;setTimeout(()=>{applyCharDetect(im);detectAll(im);},30);};
     im.onerror=()=>{const m=$('#calMsg');m.className='calmsg ng';m.textContent='この画像は開けませんでした。スクショの写真（PNG か JPEG）を選んでください。';m.hidden=false;};
     im.src=u;}
 });
@@ -802,9 +803,45 @@ function applyPanelDetect(im,auto){
   pnSay(`撃種変化パネルを ${pans.length} 枚 見つけました。キャラなどで隠れて見つからないパネルは「パネルを置く・動かす」で足せます。`,false);
   return true;
 }
-// スクショを読んだ時に、盤面の物をまとめて読む。敵は読まないので、新しいスクショなら前の敵は消す
-function detectAll(im,fresh){applyBaseDetect(im,true);applyBlockDetect(im,true);applyPanelDetect(im,true);
-  if(fresh&&ens.length){pushUndo();ens=[];selEn=-1;after();enSay('新しいスクショなので、前に置いた敵を消しました（「元に戻す」で戻せます）。反射のキャラで撃つ時は、敵を置いてください。',false);}}
+/* 敵を読み取る。目印は敵の真下の HP ゲージ（黒→白→黒の横長のカプセル）。型は実機スクショのゲージ 44 個の平均（横 300 の明るさ）。
+   一致度 0.6 以上を敵とする（本物は 0.6〜0.95、0.58 未満に紛らわしい物）。盤面の一番上の帯（y＜0.06）はボスのHPゲージなので除く。
+   敵の円：雑魚は丸い枠に描かれ、ゲージは枠の一番下に重なる（ディエス・イレの雑魚 10 体ほどで、枠の中心はゲージの 0.085 上・半径 0.08）。 */
+const GZ_T=[29,11,"4r/09eTn4/kPDAcHHSMCBQ4I8OHc18bHydHR2Ozguu7o1M7P5+zt9v8C9e/y7ubc1dnQytHX1+rx57a078vA0dHU1dXV1tTU1dTT087GxcTGwcPnBQ4GpMXY32VzYV9fX19fX19fX19dTDw6O0NL7tAACQit5cZYf+u2srKysrGysrKysK6qpqSluyxc1wQTEvH/22QzuJ+enp6enp6enp6ampmXk5Kb81TvCSkmFh/bNkTar6qqqqqqqqqqqqmpqKalp78ZStkaMCoxMAPkTWFXVlZWVlZWVlZWVlZVUU9PV1r48zc9N0BBOgng3drZ2dfZ2tra2tra2tna3Nzh4P09SUdDQUREQjgrJCgkISYsLCoqKCopKTE3Njk6SVFRTUZAQkNDQDw2PDk2OT4/PDs8Pz5BR0hHSEZIUVBKQw=="],EN_DY=.085,EN_R=.08;
+let gzCache=null;
+function gzTpl(){
+  if(gzCache)return gzCache;const [w,h,b64]=GZ_T,b=atob(b64),t=new Float64Array(w*h);
+  for(let i=0;i<b.length;i++)t[i]=((b.charCodeAt(i)<<24)>>24)/127;
+  const mu=t.reduce((a,v)=>a+v,0)/t.length;for(let i=0;i<t.length;i++)t[i]-=mu;
+  gzCache={w,h,t,tt:t.reduce((a,v)=>a+v*v,0)};return gzCache;
+}
+function findEnemies(im,L,T,Wp,B){
+  const FF=fields(im,L,T,Wp,B);if(!FF)return [];
+  const F=FF.F2,G=gzTpl(),W=F.W,H=F.H,n=G.w*G.h,ow=W-G.w+1,oh=H-G.h+1,r=new Float64Array(Math.max(0,ow*oh));
+  for(let y=0;y<oh;y++)for(let x=0;x<ow;x++){let s=0,ss=0,st=0;
+    for(let j=0;j<G.h;j++){const o=(y+j)*W+x,q=j*G.w;for(let i=0;i<G.w;i++){const a=F.m[o+i];s+=a;ss+=a*a;st+=a*G.t[q+i];}}
+    const v=ss-s*s/n;r[y*ow+x]=v<n*16?0:st/Math.sqrt(G.tt*v);}
+  const cands=[];
+  for(let y=0;y<oh;y++)for(let x=0;x<ow;x++){const v=r[y*ow+x];if(v<.6)continue;let pk=true;
+    for(let dy=-3;dy<=3&&pk;dy++)for(let dx=-6;dx<=6;dx++){if(!dx&&!dy)continue;const yy=y+dy,xx=x+dx;if(yy<0||xx<0||yy>=oh||xx>=ow)continue;if(r[yy*ow+xx]>v){pk=false;break;}}
+    if(!pk)continue;const fx=(x+(G.w-1)/2)/LBL.S2,fy=(y+(G.h-1)/2)/LBL.S2-LBL.PAD;if(fy<.06)continue;cands.push({s:v,fx,fy});}
+  cands.sort((a,b)=>b.s-a.s);const got=[];
+  for(const q of cands){if(got.some(g=>Math.abs(g.fx-q.fx)<.08&&Math.abs(g.fy-q.fy)<.05))continue;got.push(q);if(got.length>=12)break;}
+  return got;
+}
+function applyEnemyDetect(im,auto){
+  const iw=im.naturalWidth,ih=im.naturalHeight,L=cal.l/100*iw,R=cal.r/100*iw,T=cal.t/100*ih,B=cal.b/100*ih,Wp=R-L;
+  let got=[];try{if(Wp>100&&B>T)got=findEnemies(im,L,T,Wp,B);}catch(e){got=[];}
+  const ky=(B-T)/Wp/A;
+  if(!got.length){
+    if(auto){if(ens.length){pushUndo();ens=[];selEn=-1;after();}}
+    enSay('敵の HP ゲージが見つかりませんでした（数字やエフェクトで隠れていると読めません）。反射で撃つ時は「敵を置く・動かす」で敵を置いてください。',true);
+    return false;}
+  pushUndo();ens=got.map(q=>({x:clamp(q.fx,0,1),y:clamp(q.fy/ky-EN_DY,.02,A),r:EN_R}));selEn=-1;after();
+  enSay(`敵を ${ens.length} 体 見つけて、半径 8% の円を置きました。ボスなど大きい敵は、「敵を置く・動かす」→ 敵をタップ → 右の白い丸のドラッグで大きさを合わせてください。ゲージが隠れて見つからない敵はタップで足せます。`,false);
+  return true;
+}
+// スクショを読んだ時に、盤面の物をまとめて読む
+function detectAll(im){applyBaseDetect(im,true);applyBlockDetect(im,true);applyPanelDetect(im,true);applyEnemyDetect(im,true);}
 const ro=new ResizeObserver(()=>size());ro.observe(cv);
 renderControls();size();recompute();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
