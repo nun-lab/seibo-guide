@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>星墓ガイド 第3期</title>
-<meta name="claude:search" content="モンストのバトル画面のスクショを読み込むと、壁の位置と 1st〜4th の位置・手番を自動で合わせ、引っ張った角度のガイド線（壁・ブロック・からくりブロック、反射なら HP ゲージから読んだ敵でも跳ね返る。撃種変化パネルで反射⇔貫通が切り替わる）とビジョンベースの分身の線をスクショの上に重ねて表示する非公式ツール。破界の星墓 第3期向け。">
+<meta name="claude:search" content="モンストのバトル画面のスクショを読み込むと、壁の位置と 1st〜4th の位置・手番を自動で合わせ、引っ張った角度のガイド線（壁・ブロック・からくりブロック。カリ・ユガは BATTLE ごとの配置から隠れたブロックやパネルも置く。反射なら HP ゲージから読んだ敵でも跳ね返る。撃種変化パネルで反射⇔貫通が切り替わる）とビジョンベースの分身の線をスクショの上に重ねて表示する非公式ツール。破界の星墓 第3期向け。">
 <meta name="theme-color" content="#0c0a1c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -82,7 +82,7 @@ footer{color:var(--dim);font-size:13px;line-height:1.6}
 <header>
   <div class="top">
     <h1>星墓ガイド<small>反射・貫通のガイド</small></h1>
-    <span class="badge">非公式 ・ <span class="ver">v14</span></span>
+    <span class="badge">非公式 ・ <span class="ver">v15</span></span>
   </div>
 </header>
 <main>
@@ -147,8 +147,8 @@ footer{color:var(--dim);font-size:13px;line-height:1.6}
       <h2>ブロック</h2>
       <div class="row"><label class="tg"><input type="checkbox" id="abOn">アンチブロック（すり抜ける）</label><button class="btn" id="bkEdit" aria-pressed="false">ブロックを置く・動かす</button><button class="btn" id="bkRead">読み直す</button><button class="btn" id="bkClear">全部消す</button></div>
       <p class="calmsg" id="bkMsg" hidden></p>
-      <p class="dim" id="bkHelp" style="margin:4px 0" hidden>編集中：何もない所をタップ＝ブロックを置く ／ ドラッグ＝動かす ／ ブロックをタップ＝からくりブロックに変える → もう一度タップ＝消す。終わったらもう一度ボタンを押してください。</p>
-      <p class="dim" style="margin:4px 0 0">スクショのブロック（灰色）と、上がっているからくりブロック（赤い天板）を読み取って、ガイドを跳ね返らせます（カリ・ユガ向け）。キャラに隠れたブロックは読めないので、足りない時は置いてください。アンチブロックのキャラなら、チェックを入れるとブロックを無視します。</p>
+      <p class="dim" id="bkHelp" style="margin:4px 0" hidden>編集中：何もない所をタップ＝ブロックを置く ／ ドラッグ＝動かす ／ ブロックをタップするたびに、からくり（上がっている）→ からくり（下がっている）→ 消す。終わったらもう一度ボタンを押してください。</p>
+      <p class="dim" style="margin:4px 0 0">スクショのブロック（灰色）とからくりブロックを読み取って、ガイドを跳ね返らせます。カリ・ユガの BATTLE 2・4 は配置を覚えているので、見えている物から BATTLE を見分けて、キャラや敵に隠れたブロック・パネルも置きます。からくりブロックは天板の色で上下を読み（赤＝上がっている、茶色＝下がっていて床）、下がっている物は点線で「下」と出て、すり抜けます。上下が違う時は「ブロックを置く・動かす」でタップして切り替えてください。アンチブロックのキャラなら、チェックを入れるとブロックを無視します。</p>
     </section>
     <section class="card" aria-label="ビジョンベース">
       <h2>ビジョンベース</h2>
@@ -159,9 +159,9 @@ footer{color:var(--dim);font-size:13px;line-height:1.6}
       <p class="dim" style="margin:4px 0 0">撃ったキャラが最初にふれたベース<b>以外</b>の全部のベースから、そのときと同じ向きに分身（金色の線）が出ます（1 ターンに 1 回）。分身も壁で跳ね返ります。分身の長さはキャラのスピードで変わるので、合わなければ調整してください（「縦 5 本」＝上下の壁の間を 5 回走るくらい）。</p>
     </section>
     <footer class="card">
-      <p style="margin:0 0 6px"><b>計算のしかた</b>：跳ね返りは<b>壁・ブロック・敵（反射の時だけ）</b>で計算します（ワープや、剣・金色のパネルでは曲がりません）。ブロックは 0.125 四方の四角で、判定は上面だけ（見た目の手前の影は含まない）。玉も四角として当てるので、ブロックの角に当たってもイレギュラーバウンドせず、面の向きに跳ね返ります（画面録画で、角の近くに当たっても角度が変わらないことを確認）。からくりブロックは上がっている時だけ跳ね返します。敵はスクショの HP ゲージから読んだ円で、当たった所の向きで跳ね返ります（雑魚の丸い枠に合わせて、円の中心はゲージの 8.5% 上・半径 8%。ボスなど大きい敵は円の大きさを自分で合わせてください。敵の判定が見た目の丸い枠と同じかは、録画では確かめられていません）。撃種変化パネルは 0.125 四方で、玉が少しでもふれたら反射⇔貫通が切り替わるとして計算します（1 枚 1 ターン 1 回。どこまで乗れば踏んだことになるかは公式の情報がなく、録画でも確かめられなかったので目安）。玉の判定の半径は盤面の横幅の 4.6%、キャラの位置は「1st〜4th」の文字の 5.27% 下（横に 0.22% 右）を玉の中心として読みます。どれも iPhone の画面録画（60 コマ/秒）で、壁とブロックに跳ね返る瞬間の位置を 30 か所ほど測って決めた値です（ずれは盤面の横幅の 0.1% 程度）。盤面の縦横比は 1.125（8:9）。ビジョンベースは、玉がベースの輪（半径 6.2%）にふれた時に発動するとして計算します（攻略動画で、輪にふれた直後に分身が出ることを確認）。分身の長さは公式の数値がないので目安です。</p>
+      <p style="margin:0 0 6px"><b>計算のしかた</b>：跳ね返りは<b>壁・ブロック・敵（反射の時だけ）</b>で計算します（ワープや、剣・金色のパネルでは曲がりません）。ブロックは 0.125 四方の四角で、判定は上面だけ（見た目の手前の影は含まない）。玉も四角として当てるので、ブロックの角に当たってもイレギュラーバウンドせず、面の向きに跳ね返ります（画面録画で、角の近くに当たっても角度が変わらないことを確認）。からくりブロックは上がっている時だけ跳ね返します（上下は天板の色で読みます：赤＝上がっている、茶色＝下がっていて床）。カリ・ユガの BATTLE 2・3・4 は、ブロック・からくりブロック・撃種変化パネルの位置が決まっているので、スクショで見えている物の並びから BATTLE を見分けて、キャラや敵に隠れている物も置きます（位置は実機のスクショと画面録画から測定）。敵はスクショの HP ゲージから読んだ円で、当たった所の向きで跳ね返ります（雑魚の丸い枠に合わせて、円の中心はゲージの 8.5% 上・半径 8%。ボスなど大きい敵は円の大きさを自分で合わせてください。敵の判定が見た目の丸い枠と同じかは、録画では確かめられていません）。撃種変化パネルは 0.125 四方で、玉が少しでもふれたら反射⇔貫通が切り替わるとして計算します（1 枚 1 ターン 1 回。どこまで乗れば踏んだことになるかは公式の情報がなく、録画でも確かめられなかったので目安）。玉の判定の半径は盤面の横幅の 4.6%、キャラの位置は「1st〜4th」の文字の 5.27% 下（横に 0.22% 右）を玉の中心として読みます。どれも iPhone の画面録画（60 コマ/秒）で、壁とブロックに跳ね返る瞬間の位置を 30 か所ほど測って決めた値です（ずれは盤面の横幅の 0.1% 程度）。盤面の縦横比は 1.125（8:9）。ビジョンベースは、玉がベースの輪（半径 6.2%）にふれた時に発動するとして計算します（攻略動画で、輪にふれた直後に分身が出ることを確認）。分身の長さは公式の数値がないので目安です。</p>
       <p style="margin:0">モンスターストライクは株式会社MIXIの商標です。このページは個人の非公式ツールです。</p>
-      <p class="verline">バージョン <b class="ver">v14</b>（<span class="verdate">2026-12-12</span> 更新）。新しい版が出ると、開き直した時に自動で入れ替わります。</p>
+      <p class="verline">バージョン <b class="ver">v15</b>（<span class="verdate">2026-12-12</span> 更新）。新しい版が出ると、開き直した時に自動で入れ替わります。</p>
     </footer>
   </div>
 </main>
@@ -274,7 +274,7 @@ const norm=a=>{a%=360;return a<0?a+360:a;};
 /* ---------- 計算と表示 ---------- */
 function recompute(){
   const c=chars[shooter];
-  const bl=S.ab?[]:blocks,env={blks:bl,ens,pans,pen:kinds[shooter]};
+  const bl=S.ab?[]:blocks.filter(b=>b.k!==2),env={blks:bl,ens,pans,pen:kinds[shooter]};
   res=simulate(c.x,c.y,ang,S.nb,env);
   // 最後の反射のあとの向きを点線で少しだけ見せる
   const ext=simulate(c.x,c.y,ang,S.nb+1,env);stub=ext.len>res.len+.01?cutPath(ext.pts,res.len+.22).slice(res.pts.length-1):null;
@@ -357,10 +357,12 @@ const KC=['#5ee3ff','#ff8ad8'];   // 反射＝水色、貫通＝ピンク
 function runs(p,cb){let st=0;for(let i=1;i<p.length;i++){if(i===p.length-1||!!p[i].pen!==!!p[st].pen){cb(p.slice(st,i+1),!!p[st].pen);st=i;}}if(p.length===1)cb(p,!!p[0].pen);}
 function arrow(q,c,gw,u){if(q.length<2)return;const a=q[q.length-2],b=q[q.length-1],an=Math.atan2(b.y-a.y,b.x-a.x),hx=X(b.x),hy=Y(b.y),k=7*Math.max(gw,.6)*u;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(hx+Math.cos(an)*k,hy+Math.sin(an)*k);ctx.lineTo(hx+Math.cos(an+2.5)*k,hy+Math.sin(an+2.5)*k);ctx.lineTo(hx+Math.cos(an-2.5)*k,hy+Math.sin(an-2.5)*k);ctx.closePath();ctx.fill();}
 function drawBlocks(u){
-  for(const b of blocks){const x0=X(b.x-BH),y0=Y(b.y-BH),w=X(2*BH),kara=b.k===1;
-    ctx.save();if(S.ab){ctx.setLineDash([4*u,4*u]);ctx.globalAlpha=.55;}
-    ctx.fillStyle=kara?'rgba(255,93,108,.16)':'rgba(220,226,255,.12)';ctx.fillRect(x0,y0,w,w);
-    ctx.strokeStyle=kara?'#ff5d6c':'#e4e8ff';ctx.lineWidth=(edit==='bk'?2.6:1.8)*u;ctx.strokeRect(x0+u,y0+u,w-2*u,w-2*u);ctx.restore();}
+  for(const b of blocks){const x0=X(b.x-BH),y0=Y(b.y-BH),w=X(2*BH),kara=b.k>=1,down=b.k===2;
+    ctx.save();if(S.ab||down){ctx.setLineDash([4*u,4*u]);ctx.globalAlpha=down?.6:.55;}
+    if(!down){ctx.fillStyle=kara?'rgba(255,93,108,.16)':'rgba(220,226,255,.12)';ctx.fillRect(x0,y0,w,w);}
+    ctx.strokeStyle=kara?'#ff5d6c':'#e4e8ff';ctx.lineWidth=(edit==='bk'?2.6:1.8)*u;ctx.strokeRect(x0+u,y0+u,w-2*u,w-2*u);
+    if(down){ctx.setLineDash([]);ctx.font=`800 ${10*u}px "M PLUS Rounded 1c",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ff8a95';ctx.fillText('下',X(b.x),Y(b.y));}
+    ctx.restore();}
 }
 function drawEnemies(u){
   const pen0=kinds[shooter],anyRef=res?res.pts.some(q=>!q.pen):!pen0;
@@ -441,7 +443,7 @@ cv.addEventListener('pointerup',ev=>{
   if(drag.kind==='pan'){if(!drag.moved)pans.splice(drag.i,1);drag=null;after();return;}
   if(drag.kind==='en'){if(!drag.moved)undoStack.pop();drag=null;after();return;}
   if(drag.kind==='enr'){saveS();drag=null;after();return;}
-  if(drag.kind==='blk'){if(!drag.moved){const b=blocks[drag.i];if(b.k===1)blocks.splice(drag.i,1);else b.k=1;}drag=null;after();return;}
+  if(drag.kind==='blk'){if(!drag.moved){const b=blocks[drag.i];if(b.k===2)blocks.splice(drag.i,1);else b.k=(b.k||0)+1;}drag=null;after();return;}
   if(drag.kind==='aim'&&!drag.moved){pushUndo();const c=chars[shooter];ang=norm(Math.atan2(p.x-c.x,-(p.y-c.y))*180/Math.PI);}
   else if(drag.kind==='aim')undoStack.push(JSON.stringify({chars,shooter,ang:drag.a0}));
   drag=null;after();
@@ -462,8 +464,8 @@ document.addEventListener('click',ev=>{
   else if(id==='enRead'){if(img)applyEnemyDetect(img);else enSay('先にスクショを選んでください。',true);}
   else if(id==='enClear'){if(ens.length){pushUndo();ens=[];selEn=-1;after();enSay('敵を全部消しました（「元に戻す」で戻せます）。',false);}}
   else if(id==='pnClear'){if(pans.length){pushUndo();pans=[];after();pnSay('パネルを全部消しました（「元に戻す」で戻せます）。',false);}}
-  else if(id==='pnRead'){if(img)applyPanelDetect(img);else pnSay('先にスクショを選んでください。',true);}
-  else if(id==='bkRead'){if(img)applyBlockDetect(img);else bkSay('先にスクショを選んでください。',true);}
+  else if(id==='pnRead'){if(img){applyPanelDetect(img);try{applyStage(img);}catch(e){}}else pnSay('先にスクショを選んでください。',true);}
+  else if(id==='bkRead'){if(img){applyBlockDetect(img);try{applyStage(img);}catch(e){}}else bkSay('先にスクショを選んでください。',true);}
   else if(id==='bkClear'){if(blocks.length){pushUndo();blocks=[];after();bkSay('ブロックを全部消しました（「元に戻す」で戻せます）。',false);}}
   else if(id==='vbRead'){if(img)applyBaseDetect(img);else vbSay('先にスクショを選んでください。',true);}
   else if(id==='vbClear'){if(bases.length){pushUndo();bases=[];after();vbSay('ベースを全部消しました（「元に戻す」で戻せます）。',false);}}
@@ -840,8 +842,50 @@ function applyEnemyDetect(im,auto){
   enSay(`敵を ${ens.length} 体 見つけて、半径 8% の円を置きました。ボスなど大きい敵は、「敵を置く・動かす」→ 敵をタップ → 右の白い丸のドラッグで大きさを合わせてください。ゲージが隠れて見つからない敵はタップで足せます。`,false);
   return true;
 }
+/* ステージごとの配置（見た目の中心。ブロックの判定はここから BLK_DY 上）。カリ・ユガの実機スクショと iPhone の画面録画から測定。
+   ブロックと撃種変化パネルの位置はステージで決まっていて、からくりブロックは敵を倒すと上下する。 */
+const STAGES=[
+  {n:'カリ・ユガ BATTLE 2',b:[[.436,.869],[.560,.869]],k:[[.109,.213],[.890,.213]],p:[[.4992,.2165]]},
+  {n:'カリ・ユガ BATTLE 3',b:[],k:[],p:[[.2491,.9974],[.7803,.1537]]},
+  {n:'カリ・ユガ BATTLE 4',b:[.045,.170,.2945].flatMap(x=>[.0715,.199,.9145,1.042].map(y=>[x,y])),k:[[.812,.010],[.812,.135],[.812,.963],[.812,1.088]],p:[[.546,.8103],[.5616,.3262],[.7647,.5598]]}];
+// からくりブロックの上下：天板の色を画素ごとに数える。上がっている＝赤（赤み 12 以上・黄みは赤みの 0.7 倍未満）、下がっている＝茶色（黄みが赤みの 0.8〜1.6 倍・18 以上）。
+// どちらかが 15% 以上あって、もう片方の 3 倍以上ならそれ。キャラや光で隠れていて決まらない時は 0（分からない）
+function karaState(F2,x,y){
+  const S2=LBL.S2,x0=Math.max(0,Math.round((x-.04)*S2)),x1=Math.min(F2.W,Math.round((x+.04)*S2)),y0=Math.max(0,Math.round((Math.max(y-.07,-.05)+LBL.PAD)*S2)),y1=Math.min(F2.H,Math.round((Math.min(y+.02,1.085)+LBL.PAD)*S2));
+  let n=0,red=0,brn=0;
+  for(let yy=y0;yy<y1;yy++)for(let xx=x0;xx<x1;xx++){const o=yy*F2.W+xx,R=F2.rd[o],Y=F2.ye[o];n++;
+    if(R>=12&&Y>-10&&Y<R*.7)red++;else if(R>=10&&Y>=18&&Y>=R*.8&&Y<=R*1.6)brn++;}
+  if(n<50)return 0;red/=n;brn/=n;
+  return red>=.15&&red>=3*brn?1:brn>=.15&&brn>=3*red?2:0;
+}
+// 読み取ったブロック・パネルの並びから BATTLE を見分けて、隠れている物も置く
+function applyStage(im){
+  const iw=im.naturalWidth,ih=im.naturalHeight,L=cal.l/100*iw,R=cal.r/100*iw,T=cal.t/100*ih,B=cal.b/100*ih,Wp=R-L,ky=(B-T)/Wp/A;
+  const near=(a,b)=>Math.abs(a[0]-b[0])<.035&&Math.abs(a[1]-b[1])<.035;
+  const seenB=blocks.map(b=>[b.x,b.y-BLK_DY,b.k]),seenP=pans.map(P=>[P.x,P.y]);
+  let best=null;
+  for(const st of STAGES){
+    let hit=0,extra=0;
+    for(const q of seenB){if(st.b.some(p=>near(p,q))||st.k.some(p=>near(p,q)))hit++;else extra++;}
+    for(const q of seenP){if(st.p.some(p=>near(p,q)))hit++;else extra++;}
+    const sc=hit-extra;if(hit>=2&&extra*2<=hit&&(!best||sc>best.sc))best={st,sc,hit};
+  }
+  if(!best)return false;
+  const st=best.st,FF=fields(im,L,T,Wp,B);
+  const ks=st.k.map(p=>{const s=FF?karaState(FF.F2,p[0],p[1]*ky):0;return s||(seenB.some(q=>q[2]===1&&near(p,q))?1:0);});
+  const known=ks.filter(v=>v),maj=known.length&&known.filter(v=>v===2).length*2>known.length?2:1;
+  const nUnk=ks.filter(v=>!v).length;
+  blocks=[...st.b.map(p=>({x:p[0],y:clamp(p[1]+BLK_DY,0,A),k:0})),...st.k.map((p,i)=>({x:p[0],y:clamp(p[1]+BLK_DY,0,A),k:ks[i]||maj}))];
+  pans=st.p.map(p=>({x:p[0],y:p[1]}));
+  if(blocks.some(b=>b.k>=1)&&S.ab){S.ab=false;saveS();}
+  after();
+  const up=blocks.filter(b=>b.k===1).length,dn=blocks.filter(b=>b.k===2).length;
+  if(blocks.length)bkSay(`${st.n} の配置とみて、キャラや敵に隠れているブロックも置きました：ブロック ${st.b.length} 個${st.k.length?`、からくりブロック ${st.k.length} 個（上がっている ${up}・下がっている ${dn}）`:''}。${nUnk?`からくりブロック ${nUnk} 個は隠れていて上下が読めなかったので、ほかのからくりブロックに合わせました。`:''}違う時は「ブロックを置く・動かす」でタップして直せます。`,false);
+  if(st.p.length)pnSay(`${st.n} の配置とみて、撃種変化パネルを ${st.p.length} 枚 置きました（隠れている物も含む）。`,false);
+  return true;
+}
 // スクショを読んだ時に、盤面の物をまとめて読む
-function detectAll(im){applyBaseDetect(im,true);applyBlockDetect(im,true);applyPanelDetect(im,true);applyEnemyDetect(im,true);}
+function detectAll(im){applyBaseDetect(im,true);applyBlockDetect(im,true);applyPanelDetect(im,true);try{applyStage(im);}catch(e){}applyEnemyDetect(im,true);}
 const ro=new ResizeObserver(()=>size());ro.observe(cv);
 renderControls();size();recompute();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
