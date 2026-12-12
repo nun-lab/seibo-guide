@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>星墓ガイド 第3期</title>
-<meta name="claude:search" content="モンストのバトル画面のスクショを読み込むと、壁の位置と 1st〜4th の位置・手番を自動で合わせ、引っ張った角度の反射ガイド線（壁・ブロック・からくりブロック）とビジョンベースの分身の線をスクショの上に重ねて表示する非公式ツール。破界の星墓 第3期向け。">
+<meta name="claude:search" content="モンストのバトル画面のスクショを読み込むと、壁の位置と 1st〜4th の位置・手番を自動で合わせ、引っ張った角度のガイド線（壁・ブロック・からくりブロック、反射なら置いた敵でも跳ね返る。撃種変化パネルで反射⇔貫通が切り替わる）とビジョンベースの分身の線をスクショの上に重ねて表示する非公式ツール。破界の星墓 第3期向け。">
 <meta name="theme-color" content="#0c0a1c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -39,7 +39,7 @@ main{display:grid;gap:16px;padding:10px max(16px,env(safe-area-inset-right)) 32p
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
 .hud{position:absolute;left:8px;top:8px;display:flex;flex-wrap:wrap;gap:4px 6px;max-width:calc(100% - 110px);pointer-events:none}
 .hud .vbh{color:#ffcf4a}.hud .vbh.no{color:var(--dim)}.hud .vbh.warn{color:#ff8a95}
-#vbEdit[aria-pressed=true],#bkEdit[aria-pressed=true]{background:var(--gold);color:#0c0a1c;font-weight:800;border-color:var(--gold)}
+#vbEdit[aria-pressed=true],#bkEdit[aria-pressed=true],#enEdit[aria-pressed=true],#pnEdit[aria-pressed=true]{background:var(--gold);color:#0c0a1c;font-weight:800;border-color:var(--gold)}
 .hud span{background:rgba(10,9,24,.78);border-radius:8px;padding:2px 8px;font-size:13px;white-space:nowrap}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
 .card h2{font-size:17px;margin:0 0 8px;font-weight:800;line-height:1.3}
@@ -81,8 +81,8 @@ footer{color:var(--dim);font-size:13px;line-height:1.6}
 <body>
 <header>
   <div class="top">
-    <h1>星墓ガイド<small>壁の反射ガイド</small></h1>
-    <span class="badge">非公式 ・ <span class="ver">v12</span></span>
+    <h1>星墓ガイド<small>反射・貫通のガイド</small></h1>
+    <span class="badge">非公式 ・ <span class="ver">v13</span></span>
   </div>
 </header>
 <main>
@@ -114,6 +114,7 @@ footer{color:var(--dim);font-size:13px;line-height:1.6}
     <section class="card" aria-label="ガイド">
       <h2>ガイド</h2>
       <div class="row"><span class="glbl">撃つキャラ</span><div class="seg" role="group" aria-label="撃つキャラ" id="shooters"></div><button class="btn" id="undo">元に戻す</button></div>
+      <div class="row"><span class="glbl">撃種</span><div class="seg" role="group" aria-label="撃種" id="kindSeg"></div><span class="dim">撃つキャラごとに覚えます</span></div>
       <div class="angrow">
         <button class="btn" data-da="-1">−1°</button><button class="btn" data-da="-0.1">−0.1</button>
         <span class="ang" id="angv">0.0°</span>
@@ -126,6 +127,21 @@ footer{color:var(--dim);font-size:13px;line-height:1.6}
         <div class="rl"><span>線の濃さ</span><input type="range" id="ga" min="0.15" max="1" step="0.05"><output id="gav"></output></div>
         <div class="row"><label class="tg"><input type="checkbox" id="oNum">反射の番号の丸</label></div>
       </div>
+    </section>
+    <section class="card" aria-label="敵">
+      <h2>敵（反射で跳ね返る）</h2>
+      <div class="row"><button class="btn" id="enEdit" aria-pressed="false">敵を置く・動かす</button><button class="btn" id="enDel">選んだ敵を消す</button><button class="btn" id="enClear">全部消す</button></div>
+      <p class="calmsg" id="enMsg" hidden></p>
+      <p class="dim" id="enHelp" style="margin:4px 0" hidden>編集中：何もない所をタップ＝敵を置く ／ 敵をタップ＝選ぶ ／ ドラッグ＝動かす ／ 選んだ敵の右の白い丸をドラッグ＝大きさ。終わったらもう一度ボタンを押してください。</p>
+      <div class="rl"><span id="enSizeL">敵の大きさ</span><input type="range" id="enSize" min="0.02" max="0.3" step="0.0025"><output id="enSizev"></output></div>
+      <p class="dim" style="margin:4px 0 0">反射のキャラは敵で跳ね返るので、跳ね返らせたい敵を置いてください（スクショからは読みません）。赤い円が敵の当たり判定で、円で跳ね返ります（当たった所の向きで反射）。貫通の時はすり抜けます（線が全部貫通の時は円が点線）。敵の大きさは敵ごとに違うので、体の大きさに合わせてください。</p>
+    </section>
+    <section class="card" aria-label="撃種変化パネル">
+      <h2>撃種変化パネル</h2>
+      <div class="row"><button class="btn" id="pnEdit" aria-pressed="false">パネルを置く・動かす</button><button class="btn" id="pnRead">読み直す</button><button class="btn" id="pnClear">全部消す</button></div>
+      <p class="calmsg" id="pnMsg" hidden></p>
+      <p class="dim" id="pnHelp" style="margin:4px 0" hidden>編集中：何もない所をタップ＝パネルを置く ／ ドラッグ＝動かす ／ パネルをタップ＝消す。終わったらもう一度ボタンを押してください。</p>
+      <p class="dim" style="margin:4px 0 0">玉がパネルに少しでもふれると、反射⇔貫通が切り替わります（1 枚につき 1 ターン 1 回。踏んだ枚数だけ切り替わる）。ガイドの線は<b style="color:#5ee3ff">反射＝水色</b>、<b style="color:#ff8ad8">貫通＝ピンク</b>で、切り替わる所にひし形の印が出ます。SS を使うと効果はありません。</p>
     </section>
     <section class="card" aria-label="ブロック">
       <h2>ブロック</h2>
@@ -143,9 +159,9 @@ footer{color:var(--dim);font-size:13px;line-height:1.6}
       <p class="dim" style="margin:4px 0 0">撃ったキャラが最初にふれたベース<b>以外</b>の全部のベースから、そのときと同じ向きに分身（金色の線）が出ます（1 ターンに 1 回）。分身も壁で跳ね返ります。分身の長さはキャラのスピードで変わるので、合わなければ調整してください（「縦 5 本」＝上下の壁の間を 5 回走るくらい）。</p>
     </section>
     <footer class="card">
-      <p style="margin:0 0 6px"><b>計算のしかた</b>：跳ね返りは<b>壁とブロック</b>で計算します（敵・ワープ・パネルでは曲がりません）。ブロックは 0.125 四方の四角で、判定は上面だけ（見た目の手前の影は含まない）。からくりブロックは上がっている時だけ跳ね返します。玉の判定の半径は盤面の横幅の 4.6%、キャラの位置は「1st〜4th」の文字の 5.27% 下（横に 0.22% 右）を玉の中心として読みます。どれも iPhone の画面録画（60 コマ/秒）で、壁とブロックに跳ね返る瞬間の位置を 30 か所ほど測って決めた値です（ずれは盤面の横幅の 0.1% 程度）。盤面の縦横比は 1.125（8:9）。ビジョンベースは、玉がベースの輪（半径 6.2%）にふれた時に発動するとして計算します（攻略動画で、輪にふれた直後に分身が出ることを確認）。分身の長さは公式の数値がないので目安です。</p>
+      <p style="margin:0 0 6px"><b>計算のしかた</b>：跳ね返りは<b>壁・ブロック・敵（反射の時だけ）</b>で計算します（ワープや、剣・金色のパネルでは曲がりません）。ブロックは 0.125 四方の四角で、判定は上面だけ（見た目の手前の影は含まない）。玉も四角として当てるので、ブロックの角に当たってもイレギュラーバウンドせず、面の向きに跳ね返ります（画面録画で、角の近くに当たっても角度が変わらないことを確認）。からくりブロックは上がっている時だけ跳ね返します。敵は置いた円で、当たった所の向きで跳ね返ります（円の大きさは自分で合わせる）。撃種変化パネルは 0.125 四方で、玉が少しでもふれたら反射⇔貫通が切り替わるとして計算します（1 枚 1 ターン 1 回。どこまで乗れば踏んだことになるかは公式の情報がなく、録画でも確かめられなかったので目安）。玉の判定の半径は盤面の横幅の 4.6%、キャラの位置は「1st〜4th」の文字の 5.27% 下（横に 0.22% 右）を玉の中心として読みます。どれも iPhone の画面録画（60 コマ/秒）で、壁とブロックに跳ね返る瞬間の位置を 30 か所ほど測って決めた値です（ずれは盤面の横幅の 0.1% 程度）。盤面の縦横比は 1.125（8:9）。ビジョンベースは、玉がベースの輪（半径 6.2%）にふれた時に発動するとして計算します（攻略動画で、輪にふれた直後に分身が出ることを確認）。分身の長さは公式の数値がないので目安です。</p>
       <p style="margin:0">モンスターストライクは株式会社MIXIの商標です。このページは個人の非公式ツールです。</p>
-      <p class="verline">バージョン <b class="ver">v12</b>（<span class="verdate">2026-12-12</span> 更新）。新しい版が出ると、開き直した時に自動で入れ替わります。</p>
+      <p class="verline">バージョン <b class="ver">v13</b>（<span class="verdate">2026-12-12</span> 更新）。新しい版が出ると、開き直した時に自動で入れ替わります。</p>
     </footer>
   </div>
 </main>
@@ -153,45 +169,65 @@ footer{color:var(--dim);font-size:13px;line-height:1.6}
 <script>
 /* ---------- 壁だけの反射（盤面の横幅＝1、左の壁 x=0、上の壁 y=0、下の壁 y=A） ---------- */
 const A=1.125,BR=.046,VIS=.082,EPS=1e-9;
-function simulate(sx,sy,ang,maxB,blks){
-  const rad=ang*Math.PI/180;return walk(sx,sy,Math.sin(rad),-Math.cos(rad),maxB,Infinity,blks);
+function simulate(sx,sy,ang,maxB,env){
+  const rad=ang*Math.PI/180;return walk(sx,sy,Math.sin(rad),-Math.cos(rad),maxB,Infinity,env);
 }
 /* ブロック：中心 (x,y)、0.125 四方の四角（YouTube の攻略動画と実機スクショで、ブロックは 0.125 間隔で敷き詰められている）。
-   玉（半径 BR）が面に当たれば面で、角に当たれば角の向きで跳ね返る。撃つ前から重なっているブロックは、離れるまで無視。 */
+   玉も四角（半径 BR）として当て、角でもイレギュラーバウンドしない（面の向きに跳ね返る。iPhone の画面録画で、角に当たっても角度が変わらないことを確認）。
+   撃つ前から重なっているブロックは、離れるまで無視。 */
 const BH=.0625,BLK_DY=-.0104;   // 判定の四角は、見た目（上面＋手前の影）の中心より 0.0104 上（上面だけが判定。iPhone の画面録画で上下の面に当たる位置から測定）
-// (x,y) から向き (dx,dy) に、壁とブロックで maxB 回跳ね返るか、長さ maxL 進むまで
-function walk(x,y,dx,dy,maxB,maxL,blks){
+/* 敵：中心 (x,y)・半径 r の円。反射の時だけ円で跳ね返る（当たった所の向きで反射）。貫通はすり抜ける。
+   撃種変化パネル：中心 (x,y)、0.125 四方。玉（四角）が少しでもふれたら、反射⇔貫通が切り替わる（1 枚につき 1 ターン 1 回。踏んだ枚数だけ切り替わる）。 */
+const PH=.0625;
+// (x,y) から向き (dx,dy) に、壁・ブロック・（反射なら）敵で maxB 回跳ね返るか、長さ maxL 進むまで。
+// env：{blks, ens, pans, pen}（pen＝貫通で始める）。配列を渡すとブロックだけ。点には pen（その点から先の撃種）を付ける
+function walk(x,y,dx,dy,maxB,maxL,env){
+  env=Array.isArray(env)?{blks:env}:(env||{});
   x=Math.min(1-BR,Math.max(BR,x));y=Math.min(A-BR,Math.max(BR,y));
-  const rd=(b,x,y)=>Math.hypot(Math.max(b.x0-x,0,x-b.x1),Math.max(b.y0-y,0,y-b.y1));
-  const bs=(blks||[]).map(o=>{const b={x0:o.x-BH,y0:o.y-BH,x1:o.x+BH,y1:o.y+BH};b.skip=rd(b,x,y)<BR-1e-9;return b;});
-  const pts=[{x,y,s:0}];let s=0,b=0;
-  for(let it=0;b<maxB&&it<400;it++){
+  let pen=!!env.pen;
+  const bs=(env.blks||[]).map(o=>({x0:o.x-BH-BR,y0:o.y-BH-BR,x1:o.x+BH+BR,y1:o.y+BH+BR}));
+  const es=(env.ens||[]).map(o=>({x:o.x,y:o.y,R:o.r+BR}));
+  const ps=(env.pans||[]).map(o=>({x0:o.x-PH-BR,y0:o.y-PH-BR,x1:o.x+PH+BR,y1:o.y+PH+BR,used:false}));
+  const inBox=(q,x,y)=>x>q.x0+1e-9&&x<q.x1-1e-9&&y>q.y0+1e-9&&y<q.y1-1e-9;
+  // 四角 q に入る時刻と、どちらの向きの面から入るか（null＝入らない）
+  const enter=(q,x,y,dx,dy)=>{
+    let tx0=-Infinity,tx1=Infinity,ty0=-Infinity,ty1=Infinity;
+    if(Math.abs(dx)<EPS){if(!(x>q.x0&&x<q.x1))return null;}else{const a=(q.x0-x)/dx,b=(q.x1-x)/dx;tx0=Math.min(a,b);tx1=Math.max(a,b);}
+    if(Math.abs(dy)<EPS){if(!(y>q.y0&&y<q.y1))return null;}else{const a=(q.y0-y)/dy,b=(q.y1-y)/dy;ty0=Math.min(a,b);ty1=Math.max(a,b);}
+    const t0=Math.max(tx0,ty0),t1=Math.min(tx1,ty1);
+    if(!(t0<t1-1e-12)||t0<-1e-9||t1<=1e-12)return null;
+    return {t:Math.max(0,t0),fx:tx0>=ty0-1e-12,fy:ty0>=tx0-1e-12};
+  };
+  const pts=[{x,y,s:0,pen}];let s=0,b=0;
+  // 撃つ前からふれているパネルは、動き出しと同時に踏む
+  for(const q of ps)if(inBox(q,x,y)){q.used=true;pen=!pen;pts[0].pen=pen;pts[0].sw=(pts[0].sw||0)+1;}
+  for(let it=0;b<maxB&&it<600;it++){
     const tx=dx>EPS?(1-BR-x)/dx:dx<-EPS?(BR-x)/dx:Infinity,ty=dy>EPS?(A-BR-y)/dy:dy<-EPS?(BR-y)/dy:Infinity;let t=Math.max(0,Math.min(tx,ty)),hit=null;
     for(const q of bs){
-      if(q.skip){if(rd(q,x,y)>=BR-1e-9)q.skip=false;else continue;}
-      if(dx>EPS&&x<=q.x0-BR+1e-9){const u=(q.x0-BR-x)/dx,yy=y+dy*u;if(u>-1e-9&&u<t&&yy>=q.y0&&yy<=q.y1){t=Math.max(0,u);hit={ax:'x'};}}
-      if(dx<-EPS&&x>=q.x1+BR-1e-9){const u=(q.x1+BR-x)/dx,yy=y+dy*u;if(u>-1e-9&&u<t&&yy>=q.y0&&yy<=q.y1){t=Math.max(0,u);hit={ax:'x'};}}
-      if(dy>EPS&&y<=q.y0-BR+1e-9){const u=(q.y0-BR-y)/dy,xx=x+dx*u;if(u>-1e-9&&u<t&&xx>=q.x0&&xx<=q.x1){t=Math.max(0,u);hit={ax:'y'};}}
-      if(dy<-EPS&&y>=q.y1+BR-1e-9){const u=(q.y1+BR-y)/dy,xx=x+dx*u;if(u>-1e-9&&u<t&&xx>=q.x0&&xx<=q.x1){t=Math.max(0,u);hit={ax:'y'};}}
-      for(const [cx,cy,sx,sy] of [[q.x0,q.y0,-1,-1],[q.x1,q.y0,1,-1],[q.x0,q.y1,-1,1],[q.x1,q.y1,1,1]]){
-        const fx=x-cx,fy=y-cy,bb=fx*dx+fy*dy,c=fx*fx+fy*fy-BR*BR,disc=bb*bb-c;
-        if(c<-1e-9||disc<=0||bb>=0)continue;const u=-bb-Math.sqrt(disc);if(u<-1e-9||u>=t)continue;
-        const hx=x+dx*u,hy=y+dy*u;if((hx-cx)*sx>0&&(hy-cy)*sy>0){t=Math.max(0,u);hit={cx,cy};}
-      }
+      if(inBox(q,x,y))continue;   // 重なっている間は無視（離れるまで）
+      const e=enter(q,x,y,dx,dy);if(e&&e.t<t){t=e.t;hit={fx:e.fx,fy:e.fy};}
     }
-    if(s+t>=maxL){t=maxL-s;x+=dx*t;y+=dy*t;s=maxL;pts.push({x,y,s});break;}
+    if(!pen)for(const q of es){
+      const fx=x-q.x,fy=y-q.y,bb=fx*dx+fy*dy,c=fx*fx+fy*fy-q.R*q.R;
+      if(c<=1e-12||bb>=0)continue;const disc=bb*bb-c;if(disc<=0)continue;
+      const u=-bb-Math.sqrt(disc);if(u<-1e-9||u>=t)continue;t=Math.max(0,u);hit={en:q};
+    }
+    let pan=null;
+    for(const q of ps){if(q.used)continue;const e=enter(q,x,y,dx,dy);if(e&&e.t<t){t=e.t;pan=q;hit=null;}}
+    if(s+t>=maxL){t=maxL-s;x+=dx*t;y+=dy*t;s=maxL;pts.push({x,y,s,pen});break;}
     x+=dx*t;y+=dy*t;s+=t;
+    if(pan){pan.used=true;pen=!pen;pts.push({x,y,s,pen,sw:1});continue;}
     if(hit){
-      if(hit.ax==='x')dx=-dx;else if(hit.ax==='y')dy=-dy;
-      else{let nx=x-hit.cx,ny=y-hit.cy;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;const d=dx*nx+dy*ny;dx-=2*d*nx;dy-=2*d*ny;}
-      b++;pts.push({x,y,s,b,k:'blk'});continue;
+      if(hit.en){let nx=x-hit.en.x,ny=y-hit.en.y;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;const d=dx*nx+dy*ny;dx-=2*d*nx;dy-=2*d*ny;}
+      else{if(hit.fx)dx=-dx;if(hit.fy)dy=-dy;}
+      b++;pts.push({x,y,s,b,k:hit.en?'en':'blk',pen});continue;
     }
     if(tx-t<1e-9)dx=-dx;
     if(ty-t<1e-9)dy=-dy;
     x=Math.min(1-BR,Math.max(BR,x));y=Math.min(A-BR,Math.max(BR,y));
-    b++;pts.push({x,y,s,b});
+    b++;pts.push({x,y,s,b,pen});
   }
-  return {pts,len:s};
+  return {pts,len:s,pen,used:ps.map((q,i)=>q.used?i:-1).filter(i=>i>=0)};
 }
 /* ビジョンベース：撃ったキャラ（玉の中心）がベースの中心から VB_R 以内に入った瞬間に「ふれた」とし、
    ふれたベース以外の全部のベースの中心から、その瞬間の向きに分身が出る（1 ターンに 1 回）。
@@ -209,7 +245,7 @@ function findTouch(pts,bases,R){
 }
 // 線 pts と点 (px,py) の一番近い距離
 function minDist(pts,px,py){let m=Infinity;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],ex=b.x-a.x,ey=b.y-a.y,L2=ex*ex+ey*ey,t=L2>0?Math.max(0,Math.min(1,((px-a.x)*ex+(py-a.y)*ey)/L2)):0;m=Math.min(m,Math.hypot(a.x+ex*t-px,a.y+ey*t-py));}return m;}
-if(typeof module!=='undefined')module.exports={simulate,walk,findTouch,minDist,A,BR,VB_R,BH};
+if(typeof module!=='undefined')module.exports={simulate,walk,findTouch,minDist,A,BR,VB_R,BH,PH};
 </script>
 
 <script>
@@ -217,7 +253,7 @@ if(typeof module!=='undefined')module.exports={simulate,walk,findTouch,minDist,A
 const $=s=>document.querySelector(s);
 const LS='seibo3.v1.';
 const store={get(k,d){try{const v=localStorage.getItem(LS+k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(LS+k,JSON.stringify(v));}catch(e){}}};
-const DEF={nb:6,gw:1,ga:1,gnum:true,vb:true,cl:5,ab:false};
+const DEF={nb:6,gw:1,ga:1,gnum:true,vb:true,cl:5,ab:false,er:.08};
 const S=Object.assign({},DEF);
 {const o=store.get('settings',{});for(const k in DEF)if(o[k]!=null)S[k]=o[k];}
 const saveS=()=>store.set('settings',S);
@@ -226,27 +262,30 @@ const MT=.119,MB=.0102;
 const defChars=()=>[.2,.4,.6,.8].map(x=>({x,y:A-BR-.012}));
 const G=store.get('g10',null);
 let chars=G&&G.chars&&G.chars.length===4?G.chars:defChars(),shooter=G&&G.shooter>=0?G.shooter:0,ang=G&&G.ang!=null?G.ang:20,bases=G&&Array.isArray(G.bases)?G.bases:[],blocks=G&&Array.isArray(G.blocks)?G.blocks:[],undoStack=[],edit=null;
+// 敵 {x,y,r}・撃種変化パネル {x,y}・キャラごとの撃種（true＝貫通）
+let ens=G&&Array.isArray(G.ens)?G.ens:[],pans=G&&Array.isArray(G.pans)?G.pans:[],kinds=G&&Array.isArray(G.kinds)&&G.kinds.length===4?G.kinds:[false,false,false,false],selEn=-1;
 let cal=Object.assign({t:14.1,b:66,l:0,r:100,o:.8},store.get('cal',{}));
 let res=null,stub=null,img=null,touch=null,clones=[],near=null;
-function saveG(){store.set('g10',{chars,shooter,ang,bases,blocks});}
-function pushUndo(){undoStack.push(JSON.stringify({chars,shooter,ang,bases,blocks}));if(undoStack.length>60)undoStack.shift();}
+function saveG(){store.set('g10',{chars,shooter,ang,bases,blocks,ens,pans,kinds});}
+function pushUndo(){undoStack.push(JSON.stringify({chars,shooter,ang,bases,blocks,ens,pans,kinds}));if(undoStack.length>60)undoStack.shift();}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const norm=a=>{a%=360;return a<0?a+360:a;};
 
 /* ---------- 計算と表示 ---------- */
 function recompute(){
   const c=chars[shooter];
-  const bl=S.ab?[]:blocks;
-  res=simulate(c.x,c.y,ang,S.nb,bl);
+  const bl=S.ab?[]:blocks,env={blks:bl,ens,pans,pen:kinds[shooter]};
+  res=simulate(c.x,c.y,ang,S.nb,env);
   // 最後の反射のあとの向きを点線で少しだけ見せる
-  const ext=simulate(c.x,c.y,ang,S.nb+1,bl);stub=ext.len>res.len+.01?cutPath(ext.pts,res.len+.22).slice(res.pts.length-1):null;
+  const ext=simulate(c.x,c.y,ang,S.nb+1,env);stub=ext.len>res.len+.01?cutPath(ext.pts,res.len+.22).slice(res.pts.length-1):null;
   touch=null;clones=[];near=null;
   if(S.vb&&bases.length){
     touch=findTouch(res.pts,bases,VB_R);
     const upto=touch?cutPath(res.pts,touch.s):res.pts;
     // ふれるかどうかがぎりぎりのベース（判定の円の内外 0.012 以内）
     bases.forEach((B,k)=>{const d=minDist(touch&&k===touch.k?res.pts:upto,B.x,B.y);if(Math.abs(d-VB_R)<.012&&(!near||Math.abs(d-VB_R)<Math.abs(near.d-VB_R)))near={k,d};});
-    if(touch){const L=S.cl*(A-2*BR);bases.forEach((B,k)=>{if(k!==touch.k)clones.push(walk(B.x,B.y,touch.dx,touch.dy,Infinity,L,bl).pts);});}
+    // 分身は、ふれた時の撃種のまま（パネルは踏まない）
+    if(touch){const L=S.cl*(A-2*BR),pen=res.pts[touch.seg-1].pen;bases.forEach((B,k)=>{if(k!==touch.k)clones.push(walk(B.x,B.y,touch.dx,touch.dy,Infinity,L,{blks:bl,ens,pen}).pts);});}
   }
   draw();
 }
@@ -259,6 +298,10 @@ function renderControls(){
   for(const k of ['t','b','l','r']){$('#c'+k.toUpperCase()).value=cal[k];$('#c'+k.toUpperCase()+'v').textContent=(+cal[k]).toFixed(2);}
   $('#vbOn').checked=S.vb;$('#vbLen').value=S.cl;$('#vbLenv').textContent='縦'+S.cl+'本';
   $('#vbEdit').setAttribute('aria-pressed',edit==='vb');$('#vbEdit').textContent=edit==='vb'?'置き終わった':'ベースを置く・動かす';$('#vbHelp').hidden=edit!=='vb';
+  $('#kindSeg').innerHTML=['反射','貫通'].map((n,i)=>`<button data-kind="${i}" aria-pressed="${!!kinds[shooter]===!!i}" style="${!!kinds[shooter]===!!i?`background:${KC[i]}`:''}">${n}</button>`).join('');
+  $('#enEdit').setAttribute('aria-pressed',edit==='en');$('#enEdit').textContent=edit==='en'?'置き終わった':'敵を置く・動かす';$('#enHelp').hidden=edit!=='en';
+  {const r=ens[selEn]?ens[selEn].r:S.er;$('#enSize').value=r;$('#enSizev').textContent=(r*100).toFixed(1)+'%';$('#enSizeL').textContent=ens[selEn]&&edit==='en'?'選んだ敵':'敵の大きさ';}
+  $('#pnEdit').setAttribute('aria-pressed',edit==='pn');$('#pnEdit').textContent=edit==='pn'?'置き終わった':'パネルを置く・動かす';$('#pnHelp').hidden=edit!=='pn';
   $('#bkEdit').setAttribute('aria-pressed',edit==='bk');$('#bkEdit').textContent=edit==='bk'?'置き終わった':'ブロックを置く・動かす';$('#bkHelp').hidden=edit!=='bk';$('#abOn').checked=S.ab;
   $('#cO').value=cal.o;$('#cOv').textContent=Math.round(cal.o*100)+'%';
   document.documentElement.style.setProperty('--A',A+MT+MB);
@@ -282,13 +325,17 @@ function draw(){
   // 壁の外（上：ボスのHPゲージの帯、下：HPパネルとのすき間）は暗くする
   ctx.fillStyle=img?'rgba(8,6,20,.5)':'rgba(8,6,20,.6)';ctx.fillRect(0,0,PX,y0);ctx.fillRect(0,y1,PX,TH-y1);
   ctx.strokeStyle=img?'#ff3b4d':'#a76bff';ctx.lineWidth=2*u;ctx.strokeRect(1*u,y0+1*u,PX-2*u,H-2*u);
-  drawBlocks(u);drawBases(u);
+  drawPanels(u);drawBlocks(u);drawEnemies(u);drawBases(u);
   if(res){
-    const gw=S.gw,p=res.pts,c='#5ee3ff';ctx.save();ctx.globalAlpha=S.ga;ctx.lineCap='round';ctx.lineJoin='round';
+    const gw=S.gw,p=res.pts,c=KC[res.pen?1:0];ctx.save();ctx.globalAlpha=S.ga;ctx.lineCap='round';ctx.lineJoin='round';
     if(stub){ctx.strokeStyle=c;ctx.lineWidth=2.5*gw*u;ctx.setLineDash([5*u,4*u]);poly(stub);ctx.setLineDash([]);
       const a=stub[stub.length-2],b=stub[stub.length-1],an=Math.atan2(b.y-a.y,b.x-a.x),hx=X(b.x),hy=Y(b.y),k=7*Math.max(gw,.6)*u;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(hx+Math.cos(an)*k,hy+Math.sin(an)*k);ctx.lineTo(hx+Math.cos(an+2.5)*k,hy+Math.sin(an+2.5)*k);ctx.lineTo(hx+Math.cos(an-2.5)*k,hy+Math.sin(an-2.5)*k);ctx.closePath();ctx.fill();}
-    ctx.strokeStyle=c+'44';ctx.lineWidth=9*gw*u;poly(p);
-    ctx.strokeStyle=c;ctx.lineWidth=3*gw*u;poly(p);
+    for(const [w,al] of [[9,'44'],[3,'']])runs(p,(q,pen)=>{ctx.strokeStyle=KC[pen?1:0]+al;ctx.lineWidth=w*gw*u;poly(q);});
+    // 撃種が切り替わった所（パネルを踏んだ所）
+    for(const q of p)if(q.sw){const x=X(q.x),y=Y(q.y),k=6.5*u,cc=KC[q.pen?1:0];ctx.fillStyle=cc;ctx.strokeStyle='#0c0a1c';ctx.lineWidth=2*u;
+      ctx.beginPath();ctx.moveTo(x,y-k);ctx.lineTo(x+k,y);ctx.lineTo(x,y+k);ctx.lineTo(x-k,y);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.font=`800 ${10*u}px "M PLUS Rounded 1c",sans-serif`;ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineWidth=3*u;ctx.strokeStyle='rgba(12,10,28,.9)';
+      const t=q.pen?'貫通に':'反射に';ctx.strokeText(t,x+k+3*u,y);ctx.fillStyle=cc;ctx.fillText(t,x+k+3*u,y);}
     if(S.gnum){ctx.font=`800 ${10*u}px "M PLUS Rounded 1c",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
       for(const q of p)if(q.b){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(X(q.x),Y(q.y),7*u,0,7);ctx.fill();ctx.fillStyle='#0c0a1c';ctx.fillText(q.b,X(q.x),Y(q.y)+.5*u);}}
     if(clones.length){const cg='#ffcf4a';ctx.setLineDash([]);
@@ -299,17 +346,40 @@ function draw(){
   chars.forEach((c,i)=>drawChar(c,i,u));
   if(drag&&drag.kind==='aim'&&drag.moved){ctx.strokeStyle='rgba(255,207,74,.8)';ctx.lineWidth=2*u;ctx.beginPath();ctx.moveTo(X(drag.x0),Y(drag.y0));ctx.lineTo(X(drag.x),Y(drag.y));ctx.stroke();}
   let h=`<span>${['1st','2nd','3rd','4th'][shooter]} ・ ${ang.toFixed(1)}°</span>`;
+  if(res){const sw=res.pts.filter(q=>q.sw).length,k0=kinds[shooter];h+=`<span style="color:${KC[k0?1:0]}">${k0?'貫通':'反射'}${sw?` → パネル ${sw} 枚 → <b style="color:${KC[res.pen?1:0]}">${res.pen?'貫通':'反射'}</b>`:''}</span>`;}
   if(S.vb&&bases.length){h+=touch?`<span class="vbh">ベースにふれる → 分身 ${clones.length}</span>`:'<span class="vbh no">ベースにふれない</span>';
     if(near)h+=`<span class="vbh warn">ぎりぎり（${near.d>VB_R?'外':'内'} ${(Math.abs(near.d-VB_R)*100).toFixed(1)}%）</span>`;}
-  if(edit)h+=`<span class="vbh">${edit==='vb'?'ベース':'ブロック'}編集中</span>`;
+  if(edit)h+=`<span class="vbh">${{vb:'ベース',bk:'ブロック',en:'敵',pn:'パネル'}[edit]}編集中</span>`;
   $('#hud').innerHTML=h;
 }
+const KC=['#5ee3ff','#ff8ad8'];   // 反射＝水色、貫通＝ピンク
+// 撃種が同じ区間ごとに線を分ける（点の pen＝その点から先の撃種）
+function runs(p,cb){let st=0;for(let i=1;i<p.length;i++){if(i===p.length-1||!!p[i].pen!==!!p[st].pen){cb(p.slice(st,i+1),!!p[st].pen);st=i;}}if(p.length===1)cb(p,!!p[0].pen);}
 function arrow(q,c,gw,u){if(q.length<2)return;const a=q[q.length-2],b=q[q.length-1],an=Math.atan2(b.y-a.y,b.x-a.x),hx=X(b.x),hy=Y(b.y),k=7*Math.max(gw,.6)*u;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(hx+Math.cos(an)*k,hy+Math.sin(an)*k);ctx.lineTo(hx+Math.cos(an+2.5)*k,hy+Math.sin(an+2.5)*k);ctx.lineTo(hx+Math.cos(an-2.5)*k,hy+Math.sin(an-2.5)*k);ctx.closePath();ctx.fill();}
 function drawBlocks(u){
   for(const b of blocks){const x0=X(b.x-BH),y0=Y(b.y-BH),w=X(2*BH),kara=b.k===1;
     ctx.save();if(S.ab){ctx.setLineDash([4*u,4*u]);ctx.globalAlpha=.55;}
     ctx.fillStyle=kara?'rgba(255,93,108,.16)':'rgba(220,226,255,.12)';ctx.fillRect(x0,y0,w,w);
     ctx.strokeStyle=kara?'#ff5d6c':'#e4e8ff';ctx.lineWidth=(edit==='bk'?2.6:1.8)*u;ctx.strokeRect(x0+u,y0+u,w-2*u,w-2*u);ctx.restore();}
+}
+function drawEnemies(u){
+  const pen0=kinds[shooter],anyRef=res?res.pts.some(q=>!q.pen):!pen0;
+  ens.forEach((e,k)=>{const x=X(e.x),y=Y(e.y),r=X(e.r),sel=edit==='en'&&k===selEn;
+    ctx.save();if(!anyRef){ctx.globalAlpha=.45;ctx.setLineDash([5*u,4*u]);}
+    ctx.fillStyle='rgba(255,93,108,.14)';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+    ctx.strokeStyle=sel?'#fff':'#ff7a86';ctx.lineWidth=(sel?3:2)*u;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke();
+    ctx.setLineDash([]);ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.arc(x,y,2.2*u,0,7);ctx.fill();
+    if(sel){ctx.fillStyle='#fff';ctx.strokeStyle='#0c0a1c';ctx.lineWidth=2*u;ctx.beginPath();ctx.arc(x+r,y,6*u,0,7);ctx.fill();ctx.stroke();}
+    ctx.restore();});
+}
+function drawPanels(u){
+  const used=res&&res.used?res.used:[];
+  pans.forEach((P,k)=>{const x0=X(P.x-PH),y0=Y(P.y-PH),w=X(2*PH),on=used.includes(k),cx=X(P.x),cy=Y(P.y),r=w*.22;
+    ctx.fillStyle=on?'rgba(255,255,255,.2)':'rgba(255,255,255,.08)';ctx.fillRect(x0,y0,w,w);
+    ctx.strokeStyle=on?'#fff':'#d9f6ff';ctx.lineWidth=(edit==='pn'?2.6:1.6)*u;ctx.setLineDash([6*u,3*u]);ctx.strokeRect(x0+u,y0+u,w-2*u,w-2*u);ctx.setLineDash([]);
+    // ↻ の印（左半分＝水色の反射、右半分＝ピンクの貫通）
+    ctx.lineWidth=2.6*u;ctx.strokeStyle=KC[0];ctx.beginPath();ctx.arc(cx,cy,r,Math.PI*.6,Math.PI*1.4);ctx.stroke();
+    ctx.strokeStyle=KC[1];ctx.beginPath();ctx.arc(cx,cy,r,-Math.PI*.4,Math.PI*.4);ctx.stroke();});
 }
 function drawBases(u){
   if(!bases.length)return;
@@ -338,6 +408,15 @@ cv.addEventListener('pointerdown',ev=>{
   if(edit==='bk'){let bi=-1;blocks.forEach((b,k)=>{if(Math.abs(b.x-p.x)<=BH&&Math.abs(b.y-p.y)<=BH)bi=k;});
     pushUndo();if(bi<0){blocks.push({x:clamp(p.x,BH*.2,1-BH*.2),y:clamp(p.y,BH*.2,A-BH*.2),k:0});after();drag=null;return;}
     drag={kind:'blk',i:bi,dx:blocks[bi].x-p.x,dy:blocks[bi].y-p.y,moved:false,x0:p.x,y0:p.y};return;}
+  if(edit==='pn'){let bi=-1;pans.forEach((P,k)=>{if(Math.abs(P.x-p.x)<=PH&&Math.abs(P.y-p.y)<=PH)bi=k;});
+    pushUndo();if(bi<0){pans.push({x:clamp(p.x,PH*.2,1-PH*.2),y:clamp(p.y,PH*.2,A-PH*.2)});after();drag=null;return;}
+    drag={kind:'pan',i:bi,dx:pans[bi].x-p.x,dy:pans[bi].y-p.y,moved:false,x0:p.x,y0:p.y};return;}
+  if(edit==='en'){
+    // 選んだ敵の縁（右の白い丸）をドラッグ＝大きさを変える
+    const e0=ens[selEn];if(e0){const d=Math.hypot(e0.x-p.x,e0.y-p.y);if(Math.abs(d-e0.r)<.022||Math.hypot(e0.x+e0.r-p.x,e0.y-p.y)<.035){pushUndo();drag={kind:'enr',i:selEn};return;}}
+    let bi=-1,bd=Infinity;ens.forEach((e,k)=>{const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<Math.max(e.r,.03)&&d<bd){bd=d;bi=k;}});
+    pushUndo();if(bi<0){ens.push({x:clamp(p.x,.02,.98),y:clamp(p.y,.02,A-.02),r:S.er});selEn=ens.length-1;after();drag=null;return;}
+    selEn=bi;drag={kind:'en',i:bi,dx:ens[bi].x-p.x,dy:ens[bi].y-p.y,moved:false,x0:p.x,y0:p.y};renderControls();draw();return;}
   if(edit==='vb'){let bi=-1,bd=VB_RING*1.1;bases.forEach((B,k)=>{const d=Math.hypot(B.x-p.x,B.y-p.y);if(d<bd){bd=d;bi=k;}});
     pushUndo();if(bi<0){bases.push({x:clamp(p.x,VB_RING,1-VB_RING),y:clamp(p.y,VB_RING,A-VB_RING)});after();drag=null;return;}
     drag={kind:'base',i:bi,dx:bases[bi].x-p.x,dy:bases[bi].y-p.y,moved:false,x0:p.x,y0:p.y};return;}
@@ -349,6 +428,9 @@ cv.addEventListener('pointerdown',ev=>{
 cv.addEventListener('pointermove',ev=>{
   if(!drag)return;const p=fpos(ev);
   if(drag.kind==='blk'){if(Math.hypot(p.x-drag.x0,p.y-drag.y0)>.012)drag.moved=true;if(drag.moved){const b=blocks[drag.i];b.x=clamp(p.x+drag.dx,BH*.2,1-BH*.2);b.y=clamp(p.y+drag.dy,BH*.2,A-BH*.2);recompute();}return;}
+  if(drag.kind==='pan'){if(Math.hypot(p.x-drag.x0,p.y-drag.y0)>.012)drag.moved=true;if(drag.moved){const P=pans[drag.i];P.x=clamp(p.x+drag.dx,PH*.2,1-PH*.2);P.y=clamp(p.y+drag.dy,PH*.2,A-PH*.2);recompute();}return;}
+  if(drag.kind==='en'){if(Math.hypot(p.x-drag.x0,p.y-drag.y0)>.012)drag.moved=true;if(drag.moved){const e=ens[drag.i];e.x=clamp(p.x+drag.dx,.02,.98);e.y=clamp(p.y+drag.dy,.02,A-.02);recompute();}return;}
+  if(drag.kind==='enr'){const e=ens[drag.i];e.r=+clamp(Math.hypot(p.x-e.x,p.y-e.y),.02,.3).toFixed(4);S.er=e.r;$('#enSize').value=e.r;$('#enSizev').textContent=(e.r*100).toFixed(1)+'%';recompute();return;}
   if(drag.kind==='base'){if(Math.hypot(p.x-drag.x0,p.y-drag.y0)>.012)drag.moved=true;if(drag.moved){const B=bases[drag.i];B.x=clamp(p.x+drag.dx,VB_RING,1-VB_RING);B.y=clamp(p.y+drag.dy,VB_RING,A-VB_RING);recompute();}return;}
   if(drag.kind==='char'){const c=chars[drag.i];c.x=clamp(p.x+drag.dx,BR,1-BR);c.y=clamp(p.y+drag.dy,BR,A-BR);recompute();}
   else{drag.x=p.x;drag.y=p.y;const vx=drag.x0-p.x,vy=drag.y0-p.y;if(Math.hypot(vx,vy)>.02){drag.moved=true;ang=norm(Math.atan2(vx,-vy)*180/Math.PI);$('#angv').textContent=ang.toFixed(1)+'°';recompute();}else draw();}
@@ -356,6 +438,9 @@ cv.addEventListener('pointermove',ev=>{
 cv.addEventListener('pointerup',ev=>{
   if(!drag)return;const p=fpos(ev);
   if(drag.kind==='base'){if(!drag.moved)bases.splice(drag.i,1);drag=null;after();return;}
+  if(drag.kind==='pan'){if(!drag.moved)pans.splice(drag.i,1);drag=null;after();return;}
+  if(drag.kind==='en'){if(!drag.moved)undoStack.pop();drag=null;after();return;}
+  if(drag.kind==='enr'){saveS();drag=null;after();return;}
   if(drag.kind==='blk'){if(!drag.moved){const b=blocks[drag.i];if(b.k===1)blocks.splice(drag.i,1);else b.k=1;}drag=null;after();return;}
   if(drag.kind==='aim'&&!drag.moved){pushUndo();const c=chars[shooter];ang=norm(Math.atan2(p.x-c.x,-(p.y-c.y))*180/Math.PI);}
   else if(drag.kind==='aim')undoStack.push(JSON.stringify({chars,shooter,ang:drag.a0}));
@@ -364,26 +449,33 @@ cv.addEventListener('pointerup',ev=>{
 cv.addEventListener('pointercancel',()=>{drag=null;draw();});
 function after(){saveG();renderControls();recompute();}
 
+const EDITS={vbEdit:'vb',bkEdit:'bk',enEdit:'en',pnEdit:'pn'};
 document.addEventListener('click',ev=>{
   const t=ev.target.closest('button');if(!t)return;
   if(t.dataset.da){pushUndo();ang=norm(ang+parseFloat(t.dataset.da));after();return;}
   if(t.dataset.sh){pushUndo();shooter=+t.dataset.sh;after();return;}
   const id=t.id;
-  if(id==='undo'){const s=undoStack.pop();if(s){const v=JSON.parse(s);chars=v.chars;shooter=v.shooter;ang=v.ang;if(v.bases)bases=v.bases;if(v.blocks)blocks=v.blocks;after();}}
-  else if(id==='vbEdit'||id==='bkEdit'){const m=id==='vbEdit'?'vb':'bk';edit=edit===m?null:m;renderControls();draw();}
+  if(t.dataset.kind){pushUndo();kinds[shooter]=t.dataset.kind==='1';after();return;}
+  if(id==='undo'){const s=undoStack.pop();if(s){const v=JSON.parse(s);chars=v.chars;shooter=v.shooter;ang=v.ang;if(v.bases)bases=v.bases;if(v.blocks)blocks=v.blocks;if(v.ens)ens=v.ens;if(v.pans)pans=v.pans;if(v.kinds)kinds=v.kinds;if(selEn>=ens.length)selEn=-1;after();}}
+  else if(EDITS[id]){const m=EDITS[id];edit=edit===m?null:m;if(m==='en'&&edit&&selEn<0&&ens.length)selEn=ens.length-1;renderControls();draw();}
+  else if(id==='enDel'){if(ens[selEn]){pushUndo();ens.splice(selEn,1);selEn=ens.length?Math.min(selEn,ens.length-1):-1;after();}else enSay('消す敵を盤面でタップして選んでください（「敵を置く・動かす」を押してから）。',true);}
+  else if(id==='enClear'){if(ens.length){pushUndo();ens=[];selEn=-1;after();enSay('敵を全部消しました（「元に戻す」で戻せます）。',false);}}
+  else if(id==='pnClear'){if(pans.length){pushUndo();pans=[];after();pnSay('パネルを全部消しました（「元に戻す」で戻せます）。',false);}}
+  else if(id==='pnRead'){if(img)applyPanelDetect(img);else pnSay('先にスクショを選んでください。',true);}
   else if(id==='bkRead'){if(img)applyBlockDetect(img);else bkSay('先にスクショを選んでください。',true);}
   else if(id==='bkClear'){if(blocks.length){pushUndo();blocks=[];after();bkSay('ブロックを全部消しました（「元に戻す」で戻せます）。',false);}}
   else if(id==='vbRead'){if(img)applyBaseDetect(img);else vbSay('先にスクショを選んでください。',true);}
   else if(id==='vbClear'){if(bases.length){pushUndo();bases=[];after();vbSay('ベースを全部消しました（「元に戻す」で戻せます）。',false);}}
   else if(id==='readChars'){if(img)applyCharDetect(img);else{const m=$('#charMsg');m.className='calmsg ng';m.textContent='先にスクショを選んでください。';m.hidden=false;}}
-  else if(id==='shotClear'){img=null;lastPanel=null;$('#calMsg').hidden=true;$('#charMsg').hidden=true;$('#vbMsg').hidden=true;$('#bkMsg').hidden=true;$('#shot').value='';draw();}
+  else if(id==='shotClear'){img=null;lastPanel=null;$('#calMsg').hidden=true;$('#charMsg').hidden=true;$('#vbMsg').hidden=true;$('#bkMsg').hidden=true;$('#enMsg').hidden=true;$('#pnMsg').hidden=true;$('#shot').value='';draw();}
   else if(id==='gLook'||id==='gStd'){Object.assign(S,id==='gLook'?{gw:.4,ga:.5,gnum:false}:{gw:1,ga:1,gnum:true});saveS();renderControls();draw();}
-  else if(id==='preAuto'){if(img){applyAutoCal(img);applyCharDetect(img,true);applyBaseDetect(img,true);applyBlockDetect(img,true);}else{const m=$('#calMsg');m.className='calmsg ng';m.textContent='先にスクショを選んでください。';m.hidden=false;}}
+  else if(id==='preAuto'){if(img){applyAutoCal(img);applyCharDetect(img,true);detectAll(img,false);}else{const m=$('#calMsg');m.className='calmsg ng';m.textContent='先にスクショを選んでください。';m.hidden=false;}}
   else if(id==='calUp'||id==='calDown'){const d=id==='calUp'?.1:-.1;cal={...cal,t:+(cal.t+d).toFixed(2),b:+(cal.b+d).toFixed(2)};saveCal();}
 });
 document.addEventListener('input',ev=>{
   const t=ev.target,id=t.id,v=parseFloat(t.value);
   if(id==='nb'){S.nb=Math.round(v);$('#nbv').textContent=S.nb+'回';saveS();recompute();}
+  else if(id==='enSize'){S.er=v;if(ens[selEn])ens[selEn].r=v;$('#enSizev').textContent=(v*100).toFixed(1)+'%';saveS();saveG();recompute();}
   else if(id==='vbLen'){S.cl=v;$('#vbLenv').textContent='縦'+v+'本';saveS();recompute();}
   else if(id==='gw'||id==='ga'){S[id]=v;$('#'+id+'v').textContent=Math.round(v*100)+'%';saveS();draw();}
   else if(/^c[TBLRO]$/.test(id)){cal[id[1].toLowerCase()]=v;saveCal();}
@@ -394,7 +486,7 @@ document.addEventListener('change',ev=>{
   else if(id==='vbOn'){S.vb=t.checked;saveS();recompute();}
   else if(id==='abOn'){S.ab=t.checked;saveS();recompute();}
   else if(id==='shot'&&t.files[0]){const f=t.files[0],u=URL.createObjectURL(f);const im=new Image();
-    im.onload=()=>{img=im;applyAutoCal(im);const cm=$('#charMsg');cm.className='calmsg';cm.textContent='1st〜4th の位置と手番を読み取っています…';cm.hidden=false;setTimeout(()=>{applyCharDetect(im);applyBaseDetect(im,true);applyBlockDetect(im,true);},30);};
+    im.onload=()=>{img=im;applyAutoCal(im);const cm=$('#charMsg');cm.className='calmsg';cm.textContent='1st〜4th の位置と手番を読み取っています…';cm.hidden=false;setTimeout(()=>{applyCharDetect(im);detectAll(im,true);},30);};
     im.onerror=()=>{const m=$('#calMsg');m.className='calmsg ng';m.textContent='この画像は開けませんでした。スクショの写真（PNG か JPEG）を選んでください。';m.hidden=false;};
     im.src=u;}
 });
@@ -579,7 +671,7 @@ function applyCharDetect(im,quiet){
 // ===== ビジョンベースを読み取る =====
 // 型：実物のベース 25 個（ディエス・イレの実機スクショ）を重ねて平均した明るさ min(R,G,B) の濃淡。半径 0.066 の円の中だけで正規化相互相関。
 // 横 150 で粗く探して横 300 で詰める。本物は 0.61〜0.95、ベースのない盤面（アガルタ・カリ・ユガ）の一番似た所でも 0.47 だった。
-const VB_T={"vb300":[41,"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"],"vb150":[21,"gICAgICAgICAgICAgICAgICAgICAgICAgICABCc5VnAQFxr7gICAgICAgICAgIAsVUAWAfXsCzpRLoCAgICAgICA/jw8+dba7/v98ef7PUf0gICAgICAPy7f1wgqLCgpLyH+8TBNgICAgIAsPubrJhbt5uTg6BIyDPQ7M4CAgPlVAuUmB+waOD01DuD9MP35UAGAgCQ65AoV8DUq/PEDNCnhChjhKiiAgEQW4SLtJCPdzcjO5C8L4SbpCTWAgGD/4xvvN+DEv7vAxfAr2BTr81GAgHDz4A/3KbWspqSorsQq2wnr7V+AgBvy1wv0KKmVj46Qlrwl2wjk8RKAgPQI0gHvJ96LgoGCj/MR3wjXAv+AgPEs4OYB+SzWlomW6Cfn/fPZKAOAgOQyAtoG+/8pKR0jHu3xBNb0OPOAgIAFNwLmBQv1+fzy6gMFz9sqEICAgICAJTL93/IMERERDeu4zx8qgICAgICA5BszBeDX19TMwLndKDTzgICAgICAgIAEOC0R+O7oASQ6GoCAgICAgICAgICA4QQeTl4eCgbsgICAgICAgICAgICAgICAgICAgICAgICAgICA"],"blk300":[41,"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"],"blk150":[21,"KUYlHigwNjc3NTU0PTlARzwqMWhvHC75FSk0ODcxNjYqKSU1OzAJA0xPDCIBHC9bZWNdXl5VS1VgVDAM+zw3CR71GUNdY2JgXVxYVlpOKRME+jAfCB3/NVQ9L1JjYm5mYFIjEA4OAi0hAB8RLzAfISxYand3PhsNFhQVAi0mAicVEhseJRwpXH9jGQkHFBkN+zEy/yUMEBcaHR42SUpkSR8ZFgsE/Tk1+yAH/P8ZGCQ0+t8wazsdEgz++Do5+RsKCQwYH/7p287vSlgtDhIK9DY89RAHHB4b9cnR2M35QUU7GxsU+zA58AHsDhXqzcrR3dv0D/0TKxwP+Ckz7v7e7tTFwsfP5d7c8u328Oj38SQz7fvNwb7DtcDMysPN797IyODw7SI35PO2sMLdyMDEu8DJ3tDH3ujg2RU+2uW2ubrLwrq8u7W10NnTz8a/zQ036uyxtamvvbrAt6Khu8rAuLvG2xYv5PKVkY6Nl6atn4eGmbOsrKyotBUm8f+blJSWl6CilZGRosG0q6mnrhYh+QatqaytsLmvqKinrtDNwL25vB0jCxXJ1+Ll6+7d29vX2fD88Oza0y8t"],"kara300":[41,"U0g+OTw9MiUbExMVIDAwGRIPDAoJCwwG9/T5+vb7Bwny9v8ECRwYFRlUSUA7ORr27+TY1dvp8+/f1tTU1NTU083a5unp6ePQzNLi8hAUIBgTFFJIQD0k+BdCQS8nLTk2Jx0bHB8fHRsZDhYPAP8OGQ0WEAb7/gwSDBAQUkY7NQYPU3ByYlRNQDEiIi03Pzw0LSMaIhgXIygjHjU6MR719wMBERtRST8y+CdeWUs5GAkDBAIDCQ0QFBYTBwUODxIZGxgLHTEfE/nxBwkSG1NTTS70G0JGOhH9ID9PSkNYXVdZU05EMC0eEREQE/X3FBESAfAOEA8SUVMX1dYOMFBRBQVLcnJkY3FxbXNyaVcyMi0gGyAr+O4RGyEQ0t/1+gNOUQHQ2A07XlYHCkxgU01ham5weHhpUCYtMh8VHiPw7RUUGxfX1PYMIEtMAwP6HEJdVQQANEdLUVxia3l/emNEJRwdFRQaD+bvIiAWDO3f+w8mSzv/UiQqR1pG9/kqP0JNWmNve3dtXUEkJSUWGCYi9/QfKCMRJAr49BNVOQBQHzdVTCbr9iE5PkZSXWxyaFtSRC8tMCMgIyP78R0qKyAi79jU9lM3DEoWOk0xEuPsGT0+QEtOT1JRSkQ6KSsrIR4eH/jpECEkFRft2NoNVTgOTx4yQzYT4u0ZMDE2QURAPD04LScgISYmHh0Z7uoPDwn4GAjh3w5TNhReIChAPBrk7RUiJy43OjkzLiokJCMdHRgPDgbr7woD9OMJDOHaB1E1HWwoJDEtF+PnCRUbJSsuMC4oJR8bHx4YEQsE/uz1BwHx4AUI3tz/UDYndionKyMV4+YFERMVGiAjIygqJCIgHBYWGQ4D7fML++/gBQzj3/1PNit4KSIoIxro5wQKChETFx8eIiUjIh0YDxAeGxT87gP48Nr0A9nS7083L3UoJS0sJOzoAgcJDxMbHBgZFw8PEBAKCx8eB/Dk//ro0+H75OL5SzMvZRsnNTMq6+gECAkTHBUQERERCgUGBwYD/v/36+wE8d3b6Qbs7f9HMSxcExcqNDDq4gIJDhUZFhMSFRQNBQMHCAf/+Pr18wru3t7qCe7q80MuKVYPDRgmLOva9wULDxMUDw4TFRINCw4LBggF/O7sBfHg2+Dv6/TiRSkoWhUNDRIb79ne4OLn6evp5unt7uzs7eji7vft5OoA9e7j3NXGztJOKS5eEwwMGigjGQn99fDr4+Df39/j6fHx6e308vLw9ADw5OHk7eLo+1EpMlgJBxMzKBENDAP79vTx8fHy8fcEBgQHERgSBAEDAPPi5fIB9vkFSB0vVQQLLC8A3tjXzs7Y3d3e2+Dm5+/q5eTj493X2uz37Nzo8vjo5uxKHC1ZERsuCubc3dzZ2tjY19LM1tzf5N3TzMzOzNDP1eHZ3urr6s7Lz0gdLFQYIAzk1+Do49zb2d/g083a5enl3NLMzMvIzdbX1szV3dnVvsHLTBgeNwgV+dzV3enj08/S3eLX1Nve4uHm4dbg6N3X2uno2NPUz+Db5PZPGBUk/Pz18ebb4OfazcrKy9PX0szV4uXk6e3x5NTU6fXc1/Ds8OjwBFEaFCP59Ovy8uTa4eDSx8rS2NvTzNXo8PT35eLm1tzr8OHY8/bs3Ob6VBwXIfbs3tri4c/KztDMztni3tLR3u/6+vfp3tvY5vHp5uDt9/Pf3eZTHRsg1LStr7rFua2qsLe4u8PEvL/IzdXk6uPZ1drW2tHM1PYWFvXp6VQeEwvDo56go7SxpaCfoKChoqOjpairq7XIzcfN1cnHwbK96BI1CgUBVx4O+76mpKWpubyupqWko6OkpKaoq66ywszL0Nfa3d7TyNDk/CQfFRZWHgTnuaqpr7zHu6+rqqmpqautr66xtLbI2d7a197h5dnIxNL2BBQjH1geAN65r7C9zM69sq+urq6vsbSzs7W5vtHq9/Df3t/d0cPFyOsXFxcgVxzz1rm1u8rPzMC3tLOysrO1tbe4ub7N4O4EBuPQ1NLJyc/a6AoKAAhYGPbeubbAwb68uri3tre4ubm5vLy9xNHZ3vL838vW4NPL2N7c+RYZHVcV8e3LuLi0tLa3t7e3uLm5ubu9v8DL2OPy8Orm6OTb0MrW2PAKAQggRwrn5NrKyszKy87N0NTVy8nNzs/S1ePq7/v++fr/+vTz+/Hr+v/13+RD/t3ZxcHR3+fn6eTk6Oji4+js6+/y+gAJEBEPCwkUJiQX8eXu6/D06A=="],"kara150":[21,"V0Q9Jg0EExwD/fv67/Ly9+36DxkYVkUjIDYiJhkPFBEIBwEKBwoCCA8TVkQRTVMpIx8mMC8fGRYcEicS+AoYVyDrN0EVYGJuc3JSMSAd/gsY6PcLUBYHQ0UPS1hsf3xKJhsc9xMa9vYbUSUzTCP8OU1icWJELiQjABMmFOH4UywyQRHzLTtHRDwtJSIa9gUHCeT/UDo7MRHtFiUwLykhHhUI8QDu/Ob2TkU/KhHsCREbISMeFxQY9/rp7+PrSkIzMB3sBxMXFBIICAYC7/jf6O70QzokGxri+gUJBgkDAv377fji4OTgSDwkEiAH9u3m4uXu8vL48fjl4+HtRDkfIgbk29vd2+Ls5ubi4O3f7ebmQjImCdzf1tTXzdzf0cvL0NbT2MrPRh0J8+Hd1cfN0c7e5OXe1+fY5uP3Shz109bJw8HK0Mng8OTX3OHd+ObmTBXLnKSsnJ2foqSsvsvNzsPIDBAATgS7orS0o6ChpKasw9nX29DE8RgeTve5tMK4rKusrrC51vbh0crK6A0SSPTIt7a2tre2ubzK4fDo4tfY7QINN+PHytrd3N3a4OTxAgsHDxf06+7m"]},VB_THR=.58;
+const VB_T={"vb300":[41,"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"],"vb150":[21,"gICAgICAgICAgICAgICAgICAgICAgICAgICABCc5VnAQFxr7gICAgICAgICAgIAsVUAWAfXsCzpRLoCAgICAgICA/jw8+dba7/v98ef7PUf0gICAgICAPy7f1wgqLCgpLyH+8TBNgICAgIAsPubrJhbt5uTg6BIyDPQ7M4CAgPlVAuUmB+waOD01DuD9MP35UAGAgCQ65AoV8DUq/PEDNCnhChjhKiiAgEQW4SLtJCPdzcjO5C8L4SbpCTWAgGD/4xvvN+DEv7vAxfAr2BTr81GAgHDz4A/3KbWspqSorsQq2wnr7V+AgBvy1wv0KKmVj46Qlrwl2wjk8RKAgPQI0gHvJ96LgoGCj/MR3wjXAv+AgPEs4OYB+SzWlomW6Cfn/fPZKAOAgOQyAtoG+/8pKR0jHu3xBNb0OPOAgIAFNwLmBQv1+fzy6gMFz9sqEICAgICAJTL93/IMERERDeu4zx8qgICAgICA5BszBeDX19TMwLndKDTzgICAgICAgIAEOC0R+O7oASQ6GoCAgICAgICAgICA4QQeTl4eCgbsgICAgICAgICAgICAgICAgICAgICAgICAgICA"],"blk300":[41,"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"],"blk150":[21,"KUYlHigwNjc3NTU0PTlARzwqMWhvHC75FSk0ODcxNjYqKSU1OzAJA0xPDCIBHC9bZWNdXl5VS1VgVDAM+zw3CR71GUNdY2JgXVxYVlpOKRME+jAfCB3/NVQ9L1JjYm5mYFIjEA4OAi0hAB8RLzAfISxYand3PhsNFhQVAi0mAicVEhseJRwpXH9jGQkHFBkN+zEy/yUMEBcaHR42SUpkSR8ZFgsE/Tk1+yAH/P8ZGCQ0+t8wazsdEgz++Do5+RsKCQwYH/7p287vSlgtDhIK9DY89RAHHB4b9cnR2M35QUU7GxsU+zA58AHsDhXqzcrR3dv0D/0TKxwP+Ckz7v7e7tTFwsfP5d7c8u328Oj38SQz7fvNwb7DtcDMysPN797IyODw7SI35PO2sMLdyMDEu8DJ3tDH3ujg2RU+2uW2ubrLwrq8u7W10NnTz8a/zQ036uyxtamvvbrAt6Khu8rAuLvG2xYv5PKVkY6Nl6atn4eGmbOsrKyotBUm8f+blJSWl6CilZGRosG0q6mnrhYh+QatqaytsLmvqKinrtDNwL25vB0jCxXJ1+Ll6+7d29vX2fD88Oza0y8t"],"kara300":[41,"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"],"kara150":[21,"V0Q9Jg0EExwD/fv67/Ly9+36DxkYVkUjIDYiJhkPFBEIBwEKBwoCCA8TVkQRTVMpIx8mMC8fGRYcEicS+AoYVyDrN0EVYGJuc3JSMSAd/gsY6PcLUBYHQ0UPS1hsf3xKJhsc9xMa9vYbUSUzTCP8OU1icWJELiQjABMmFOH4UywyQRHzLTtHRDwtJSIa9gUHCeT/UDo7MRHtFiUwLykhHhUI8QDu/Ob2TkU/KhHsCREbISMeFxQY9/rp7+PrSkIzMB3sBxMXFBIICAYC7/jf6O70QzokGxri+gUJBgkDAv377fji4OTgSDwkEiAH9u3m4uXu8vL48fjl4+HtRDkfIgbk29vd2+Ls5ubi4O3f7ebmQjImCdzf1tTXzdzf0cvL0NbT2MrPRh0J8+Hd1cfN0c7e5OXe1+fY5uP3Shz109bJw8HK0Mng8OTX3OHd+ObmTBXLnKSsnJ2foqSsvsvNzsPIDBAATgS7orS0o6ChpKasw9nX29DE8RgeTve5tMK4rKusrrC51vbh0crK6A0SSPTIt7a2tre2ubzK4fDo4tfY7QINN+PHytrd3N3a4OTxAgsHDxf06+7m"],"gk300":[41,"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"],"gk150":[21,"GRwgP1JSUlJRTy8yOjg9MS8sFhEWFx0iQlFRT05RUDI5Pjs9NDIuFhYYFxXt/hARDgoKCOf+CAUK/vju3ggUBsjE6Q4SCwAKDNnwA/8K8uvbr7sAv94CEhwpIAsXHOgPIiMpCAAK7s6sqvwNIvHu+Orl3tD+8gkhEBUbAt+DoPAIHwjd+/Tu0tDu8fT/CRcfBuaJp9LeA+7j/O/02ery6PkO9QQYCgCfp+vo+uPv9uvm7xcqF/gLBwILCgmht/7w6uzuACEPFCE1MSoaDAsACv2Xufbx4/LqARotKSI4ODkuCQ/0DAygvwf54PLrCSoyKA8lOEExCxPrDQiizSAO7PL39iU4LBAcETgcFRfpCgylwRclGPH6+voSGBQP+gAFHg4AIR+uuAoDAgLt8vjy8xEODg4QERUcHxK4ySsqGyck++XnARgLCw0QDALmHC7NuBc0LyEgLgwXKzASAv74AwohHg2/hacDNTQoGgg3OTk+QD4sIz88BK6YqYGMyOXl2tzo6+vt7u7t5/DNlZS7FdeMnMDBw8O/x8nKzM3Ozc+mn+QXJSUG7fHv8/Pz9vf39vb2+fr4ER8h"]},VB_THR=.58;
 let vbCache=null;
 function vbTpl(key){
   if(!vbCache){vbCache={};for(const k in VB_T){const [n,b64]=VB_T[k],b=atob(b64),ix=[],iy=[],tv=[];
@@ -688,6 +780,31 @@ function applyBlockDetect(im,auto){
   bkSay(`ブロックを ${blocks.length-nk} 個${nk?`、からくりブロック（上がっている物）を ${nk} 個`:''} 見つけました。${ab}${S.ab?'今はアンチブロックなので、ガイドはブロックをすり抜けます。':''}隠れて見つからないブロックは「ブロックを置く・動かす」で足せます。`,false);
   return true;
 }
+function enSay(t,ng){const m=$('#enMsg');m.className=ng?'calmsg ng':'calmsg';m.textContent=t;m.hidden=false;}
+function pnSay(t,ng){const m=$('#pnMsg');m.className=ng?'calmsg ng':'calmsg';m.textContent=t;m.hidden=false;}
+/* 撃種変化パネルを読み取る。型はカリ・ユガの実機スクショと画面録画のパネル 12 枚の平均（明るさの濃淡）。
+   本物は 0.74〜0.95、ブロック・剣パネル・金色の床・ディエス・イレの盤面は 0.45 未満だった。 */
+function findPanels(im,L,T,Wp,B){
+  const FF=fields(im,L,T,Wp,B);if(!FF)return [];
+  const got=[];
+  for(const q of matchTpl(FF,'gk',.42,.6)){if(got.some(g=>Math.abs(g.fx-q.fx)<.09&&Math.abs(g.fy-q.fy)<.09))continue;got.push(q);if(got.length>=16)break;}
+  return got;
+}
+function applyPanelDetect(im,auto){
+  const iw=im.naturalWidth,ih=im.naturalHeight,L=cal.l/100*iw,R=cal.r/100*iw,T=cal.t/100*ih,B=cal.b/100*ih,Wp=R-L;
+  let got=[];try{if(Wp>100&&B>T)got=findPanels(im,L,T,Wp,B);}catch(e){got=[];}
+  const ky=(B-T)/Wp/A;
+  if(!got.length){
+    if(auto){if(pans.length){pushUndo();pans=[];after();}$('#pnMsg').hidden=true;}
+    else pnSay('撃種変化パネルは見つかりませんでした。あるのに見つからない時は「パネルを置く・動かす」で置いてください。',true);
+    return false;}
+  pushUndo();pans=got.map(q=>({x:clamp(q.fx,0,1),y:clamp(q.fy/ky,0,A)}));after();
+  pnSay(`撃種変化パネルを ${pans.length} 枚 見つけました。キャラなどで隠れて見つからないパネルは「パネルを置く・動かす」で足せます。`,false);
+  return true;
+}
+// スクショを読んだ時に、盤面の物をまとめて読む。敵は読まないので、新しいスクショなら前の敵は消す
+function detectAll(im,fresh){applyBaseDetect(im,true);applyBlockDetect(im,true);applyPanelDetect(im,true);
+  if(fresh&&ens.length){pushUndo();ens=[];selEn=-1;after();enSay('新しいスクショなので、前に置いた敵を消しました（「元に戻す」で戻せます）。反射のキャラで撃つ時は、敵を置いてください。',false);}}
 const ro=new ResizeObserver(()=>size());ro.observe(cv);
 renderControls();size();recompute();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
