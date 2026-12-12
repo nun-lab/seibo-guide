@@ -82,7 +82,7 @@ footer{color:var(--dim);font-size:13px;line-height:1.6}
 <header>
   <div class="top">
     <h1>星墓ガイド<small>壁の反射ガイド</small></h1>
-    <span class="badge">非公式 ・ <span class="ver">v11</span></span>
+    <span class="badge">非公式 ・ <span class="ver">v12</span></span>
   </div>
 </header>
 <main>
@@ -143,22 +143,22 @@ footer{color:var(--dim);font-size:13px;line-height:1.6}
       <p class="dim" style="margin:4px 0 0">撃ったキャラが最初にふれたベース<b>以外</b>の全部のベースから、そのときと同じ向きに分身（金色の線）が出ます（1 ターンに 1 回）。分身も壁で跳ね返ります。分身の長さはキャラのスピードで変わるので、合わなければ調整してください（「縦 5 本」＝上下の壁の間を 5 回走るくらい）。</p>
     </section>
     <footer class="card">
-      <p style="margin:0 0 6px"><b>計算のしかた</b>：跳ね返りは<b>壁とブロック</b>で計算します（敵・ワープ・パネルでは曲がりません）。ブロックは 0.125 四方の四角、からくりブロックは上がっている時だけ跳ね返します。玉の判定の半径は盤面の横幅の 4.8%、盤面の縦横比は 1.125（8:9）で、どちらも攻略動画で壁に跳ね返る瞬間と実機スクショから測った値です（誤差は盤面の横幅の 0.2% 程度）。キャラの位置は「1st〜4th」の文字の真下 5.1% を玉の中心として読みます。ビジョンベースは、玉がベースの輪（半径 6.2%）にふれた時（中心どうしが 11% 以内）に発動するとして計算します（攻略動画で、11% 前後に入った瞬間に分身が出ることを確認）。分身の長さは公式の数値がないので目安です。</p>
+      <p style="margin:0 0 6px"><b>計算のしかた</b>：跳ね返りは<b>壁とブロック</b>で計算します（敵・ワープ・パネルでは曲がりません）。ブロックは 0.125 四方の四角で、判定は上面だけ（見た目の手前の影は含まない）。からくりブロックは上がっている時だけ跳ね返します。玉の判定の半径は盤面の横幅の 4.6%、キャラの位置は「1st〜4th」の文字の 5.27% 下（横に 0.22% 右）を玉の中心として読みます。どれも iPhone の画面録画（60 コマ/秒）で、壁とブロックに跳ね返る瞬間の位置を 30 か所ほど測って決めた値です（ずれは盤面の横幅の 0.1% 程度）。盤面の縦横比は 1.125（8:9）。ビジョンベースは、玉がベースの輪（半径 6.2%）にふれた時に発動するとして計算します（攻略動画で、輪にふれた直後に分身が出ることを確認）。分身の長さは公式の数値がないので目安です。</p>
       <p style="margin:0">モンスターストライクは株式会社MIXIの商標です。このページは個人の非公式ツールです。</p>
-      <p class="verline">バージョン <b class="ver">v11</b>（<span class="verdate">2026-12-12</span> 更新）。新しい版が出ると、開き直した時に自動で入れ替わります。</p>
+      <p class="verline">バージョン <b class="ver">v12</b>（<span class="verdate">2026-12-12</span> 更新）。新しい版が出ると、開き直した時に自動で入れ替わります。</p>
     </footer>
   </div>
 </main>
 
 <script>
 /* ---------- 壁だけの反射（盤面の横幅＝1、左の壁 x=0、上の壁 y=0、下の壁 y=A） ---------- */
-const A=1.125,BR=.048,VIS=.082,EPS=1e-9;
+const A=1.125,BR=.046,VIS=.082,EPS=1e-9;
 function simulate(sx,sy,ang,maxB,blks){
   const rad=ang*Math.PI/180;return walk(sx,sy,Math.sin(rad),-Math.cos(rad),maxB,Infinity,blks);
 }
 /* ブロック：中心 (x,y)、0.125 四方の四角（YouTube の攻略動画と実機スクショで、ブロックは 0.125 間隔で敷き詰められている）。
    玉（半径 BR）が面に当たれば面で、角に当たれば角の向きで跳ね返る。撃つ前から重なっているブロックは、離れるまで無視。 */
-const BH=.0625;
+const BH=.0625,BLK_DY=-.0104;   // 判定の四角は、見た目（上面＋手前の影）の中心より 0.0104 上（上面だけが判定。iPhone の画面録画で上下の面に当たる位置から測定）
 // (x,y) から向き (dx,dy) に、壁とブロックで maxB 回跳ね返るか、長さ maxL 進むまで
 function walk(x,y,dx,dy,maxB,maxL,blks){
   x=Math.min(1-BR,Math.max(BR,x));y=Math.min(A-BR,Math.max(BR,y));
@@ -196,7 +196,7 @@ function walk(x,y,dx,dy,maxB,maxL,blks){
 /* ビジョンベース：撃ったキャラ（玉の中心）がベースの中心から VB_R 以内に入った瞬間に「ふれた」とし、
    ふれたベース以外の全部のベースの中心から、その瞬間の向きに分身が出る（1 ターンに 1 回）。
    撃つ前からベースの上にいる時は、いったん出てからもう一度入った時に数える。 */
-const VB_RING=.062,VB_R=.110;
+const VB_RING=.062,VB_R=VB_RING+BR;
 function findTouch(pts,bases,R){
   for(let i=1;i<pts.length;i++){
     const a=pts[i-1],b=pts[i],ex=b.x-a.x,ey=b.y-a.y,L=Math.hypot(ex,ey);if(L<1e-9)continue;
@@ -462,7 +462,7 @@ const LBL_T={"1st@150":[13,8,"gICAgICAgICAgICAgICAgPiAgICAgIB/gICAgP2GgICAgIBK84
    （型の字の部分だけで測る正規化相互相関）。盤面を横 150px で粗く探して候補を出し、横 300px で詰める。
    ラベルは玉の中心の真上に描かれる（動画で壁に跳ね返る瞬間から測定：中心はラベルの LBL.DY 下）。
    手番は、HPパネルの 4 つの顔のうち 1 つだけ上に飛び出している顔。 */
-const LBL={S1:150,S2:300,WC:.5,PAD:.06,THR:.6,CTHR:.3,DX:0,DY:.051};
+const LBL={S1:150,S2:300,WC:.5,PAD:.06,THR:.6,CTHR:.3,DX:.0022,DY:.0527};
 let lblCache=null,lastPanel=null;
 function lblTpls(){
   if(lblCache)return lblCache;
@@ -603,7 +603,8 @@ function fields(im,L,T,Wp,B){
   fieldMemo={key,F1,F2};return fieldMemo;
 }
 // 型 name を横 150 で粗く探し（cthr 以上の山）、横 300 で詰める。戻り値 [{s, fx, fy}]（盤面座標、縦は上の壁から）
-function matchTpl(FF,name,cthr,thr){
+function matchTpl(FF,name,cthr,thr,P2){
+  P2=P2||0;
   const {F1,F2}=FF,T1=vbTpl(name+'150'),T2=vbTpl(name+'300'),W1=F1.W,H1=F1.H,ow=W1-T1.w+1,oh=H1-T1.h+1,r=new Float64Array(Math.max(0,ow*oh)),c1=(T1.w-1)/2,c2=(T2.w-1)/2,cands=[];
   for(let y=0;y<oh;y++)for(let x=0;x<ow;x++)r[y*ow+x]=vbScore(F1,T1,x,y);
   for(let y=0;y<oh;y++)for(let x=0;x<ow;x++){
@@ -616,7 +617,7 @@ function matchTpl(FF,name,cthr,thr){
     const sub=(a,b,c)=>{const d=a-2*b+c;return Math.abs(d)<1e-9?0:Math.max(-.5,Math.min(.5,.5*(a-c)/d));};
     const g=(dx,dy)=>{const s=gd[dx+','+dy];return s===undefined?best:s;};
     const sx=Math.abs(bdx)<3?sub(g(bdx-1,bdy),best,g(bdx+1,bdy)):0,sy=Math.abs(bdy)<3?sub(g(bdx,bdy-1),best,g(bdx,bdy+1)):0;
-    cands.push({s:best,px:bx+bdx+sx+c2,py:by+bdy+sy+c2,fx:(bx+bdx+sx+c2)/LBL.S2,fy:(by+bdy+sy+c2)/LBL.S2-LBL.PAD});
+    cands.push({s:best,px:bx+bdx+sx+c2,py:by+bdy+sy+c2,fx:(bx+bdx+sx+c2-P2)/LBL.S2,fy:(by+bdy+sy+c2)/LBL.S2-LBL.PAD});
   }
   return cands.sort((a,b)=>b.s-a.s);
 }
@@ -628,20 +629,29 @@ function findBases(im,L,T,Wp,B){
 }
 /* ブロックを読み取る。型はカリ・ユガの実機スクショのブロック 11 個・からくりブロック（上がった状態）4 個の平均（明るさの濃淡）。
    形だけだと金色の減速床や剣パネルとも似るので、上面の色も見る：ブロックは青みの灰色（鮮やかさ 32 以下・赤み 3 以下）、
-   からくりブロックは上面が赤い（赤み 8 以上、黄み −8〜15。ワープの紫の光は黄みがもっと低い）。下がっているからくりブロックは床なので読まない。 */
+   からくりブロックは上面が赤い（赤み 8 以上、黄み −8〜15。ワープの紫の光は黄みがもっと低い）。どちらも上面は暗め（明るさ 140 以下。明るい撃種変化パネルは 150 以上）。下がっているからくりブロックは床なので読まない。 */
 function blkColor(F2,px,py){
-  const r=Math.round(.045*LBL.S2),x0=Math.round(px)-r,y0=Math.round(py)-r-3;let n=0,ch=0,rd=0,ye=0;
-  for(let y=Math.max(0,y0);y<Math.min(F2.H,y0+2*r);y++)for(let x=Math.max(0,x0);x<Math.min(F2.W,x0+2*r);x++){const o=y*F2.W+x;n++;ch+=F2.c[o];rd+=F2.rd[o];ye+=F2.ye[o];}
-  return n?{ch:ch/n,rd:rd/n,ye:ye/n}:{ch:99,rd:0,ye:0};
+  const r=Math.round(.045*LBL.S2),x0=Math.round(px)-r,y0=Math.round(py)-r-3;let n=0,ch=0,rd=0,ye=0,br=0;
+  for(let y=Math.max(0,y0);y<Math.min(F2.H,y0+2*r);y++)for(let x=Math.max(0,x0);x<Math.min(F2.W,x0+2*r);x++){const o=y*F2.W+x;n++;ch+=F2.c[o];rd+=F2.rd[o];ye+=F2.ye[o];br+=F2.m[o];}
+  return n?{ch:ch/n,rd:rd/n,ye:ye/n,br:br/n}:{ch:99,rd:0,ye:0,br:255};
+}
+// 左右の壁の外まではみ出したブロック（カリ・ユガのボス4 の左の列など）も探せるよう、盤面の左右を端の画素で P だけ延ばす
+function padField(F,P){
+  const W=F.W+2*P,o={W,H:F.H};
+  for(const k of ['m','c','rd','ye']){if(!F[k])continue;const a=new Float64Array(W*F.H),src=F[k];
+    for(let y=0;y<F.H;y++){const r=y*F.W,q=y*W;for(let x=0;x<W;x++)a[q+x]=src[r+Math.min(F.W-1,Math.max(0,x-P))];}o[k]=a;}
+  return o;
 }
 function findBlocks(im,L,T,Wp,B){
-  const FF=fields(im,L,T,Wp,B);if(!FF)return [];
-  const cs=[...matchTpl(FF,'blk',.45,.62).map(q=>({...q,k:0})),...matchTpl(FF,'kara',.45,.62).map(q=>({...q,k:1}))].sort((a,b)=>b.s-a.s);
+  const F0=fields(im,L,T,Wp,B);if(!F0)return [];
+  const P2=8,FF={F1:padField(F0.F1,P2/2),F2:padField(F0.F2,P2)};
+  const cs=[...matchTpl(FF,'blk',.45,.62,P2).map(q=>({...q,k:0})),...matchTpl(FF,'kara',.45,.62,P2).map(q=>({...q,k:1}))].sort((a,b)=>b.s-a.s);
   const got=[];
   for(const q of cs){
     if(got.some(g=>Math.abs(g.fx-q.fx)<.09&&Math.abs(g.fy-q.fy)<.09))continue;
     const c=blkColor(FF.F2,q.px,q.py);
-    const ok=q.k===1?(c.rd>=8&&c.ch<=45&&c.ye>=-8&&c.ye<=15):(c.ch<=32&&c.rd<=3&&c.ye<=-5);
+    const edge=q.fx<.09||q.fx>.91;   // 壁ぎわはダメージウォールの青い光で鮮やかさが上がるので、形の一致を厳しくして鮮やかさは見ない
+    const ok=c.br<=140&&(q.k===1?(c.rd>=8&&c.ch<=45&&c.ye>=-8&&c.ye<=15):(edge?q.s>=.64:c.ch<=32)&&c.rd<=3&&c.ye<=-5);
     if(ok)got.push(q);
     if(got.length>=40)break;
   }
@@ -670,7 +680,7 @@ function applyBlockDetect(im,auto){
     if(auto){if(blocks.length){pushUndo();blocks=[];after();}$('#bkMsg').hidden=true;}
     else bkSay('ブロックは見つかりませんでした。あるのに見つからない時は「ブロックを置く・動かす」で置いてください。',true);
     return false;}
-  pushUndo();blocks=got.map(q=>({x:clamp(q.fx,0,1),y:clamp(q.fy/ky,0,A),k:q.k}));
+  pushUndo();blocks=got.map(q=>({x:clamp(q.fx,0,1),y:clamp(q.fy/ky+BLK_DY,0,A),k:q.k}));
   const nk=blocks.filter(b=>b.k===1).length;let ab='';
   if(nk&&S.ab){S.ab=false;saveS();ab='からくりブロックがあるのでカリ・ユガとみて、アンチブロックを外しました。';}
   else if(!nk&&bases.length&&!S.ab){S.ab=true;saveS();ab='ビジョンベースがあるのでディエス・イレ（アンチブロック必須）とみて、アンチブロックにしました。';}
