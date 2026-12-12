@@ -82,7 +82,7 @@ footer{color:var(--dim);font-size:13px;line-height:1.6}
 <header>
   <div class="top">
     <h1>星墓ガイド<small>反射・貫通のガイド</small></h1>
-    <span class="badge">非公式 ・ <span class="ver">v15</span></span>
+    <span class="badge">非公式 ・ <span class="ver">v16</span></span>
   </div>
 </header>
 <main>
@@ -161,7 +161,7 @@ footer{color:var(--dim);font-size:13px;line-height:1.6}
     <footer class="card">
       <p style="margin:0 0 6px"><b>計算のしかた</b>：跳ね返りは<b>壁・ブロック・敵（反射の時だけ）</b>で計算します（ワープや、剣・金色のパネルでは曲がりません）。ブロックは 0.125 四方の四角で、判定は上面だけ（見た目の手前の影は含まない）。玉も四角として当てるので、ブロックの角に当たってもイレギュラーバウンドせず、面の向きに跳ね返ります（画面録画で、角の近くに当たっても角度が変わらないことを確認）。からくりブロックは上がっている時だけ跳ね返します（上下は天板の色で読みます：赤＝上がっている、茶色＝下がっていて床）。カリ・ユガの BATTLE 2・3・4 は、ブロック・からくりブロック・撃種変化パネルの位置が決まっているので、スクショで見えている物の並びから BATTLE を見分けて、キャラや敵に隠れている物も置きます（位置は実機のスクショと画面録画から測定）。敵はスクショの HP ゲージから読んだ円で、当たった所の向きで跳ね返ります（雑魚の丸い枠に合わせて、円の中心はゲージの 8.5% 上・半径 8%。ボスなど大きい敵は円の大きさを自分で合わせてください。敵の判定が見た目の丸い枠と同じかは、録画では確かめられていません）。撃種変化パネルは 0.125 四方で、玉が少しでもふれたら反射⇔貫通が切り替わるとして計算します（1 枚 1 ターン 1 回。どこまで乗れば踏んだことになるかは公式の情報がなく、録画でも確かめられなかったので目安）。玉の判定の半径は盤面の横幅の 4.6%、キャラの位置は「1st〜4th」の文字の 5.27% 下（横に 0.22% 右）を玉の中心として読みます。どれも iPhone の画面録画（60 コマ/秒）で、壁とブロックに跳ね返る瞬間の位置を 30 か所ほど測って決めた値です（ずれは盤面の横幅の 0.1% 程度）。盤面の縦横比は 1.125（8:9）。ビジョンベースは、玉がベースの輪（半径 6.2%）にふれた時に発動するとして計算します（攻略動画で、輪にふれた直後に分身が出ることを確認）。分身の長さは公式の数値がないので目安です。</p>
       <p style="margin:0">モンスターストライクは株式会社MIXIの商標です。このページは個人の非公式ツールです。</p>
-      <p class="verline">バージョン <b class="ver">v15</b>（<span class="verdate">2026-12-12</span> 更新）。新しい版が出ると、開き直した時に自動で入れ替わります。</p>
+      <p class="verline">バージョン <b class="ver">v16</b>（<span class="verdate">2026-12-12</span> 更新）。新しい版が出ると、開き直した時に自動で入れ替わります。</p>
     </footer>
   </div>
 </main>
@@ -634,7 +634,38 @@ function findLabels(im,L,T,Wp,B){
     if(got.some(g=>Math.abs(q.fx-g.fx)<(q.tw+g.tw)*.25&&Math.abs(q.fy-g.fy)<(q.th+g.th)*.3))continue;
     got.push(q);
   }
+  // 見つからなかったラベルは、左の数字が敵のターン数（赤い「1」など）に隠れていることがあるので、右の「st・nd・rd・th」だけの型で探し直す。
+  // 一致度 0.64 以上で、ほかの場所の候補より 0.08 以上高い時だけ使う（実機スクショ 70 枚ほどで、隠れたラベル 5 個を拾い、間違いはなかった）
+  for(let li=0;li<4;li++){
+    if(got.some(g=>g.i===li))continue;
+    const c=lblPartSearch(F1,F2,names[li]);if(!c.length||c[0].s<.64)continue;
+    const b=c[0],sec=c.find(q=>Math.abs(q.fx-b.fx)>.03||Math.abs(q.fy-b.fy)>.03);
+    if(sec&&sec.s>b.s-.08)continue;
+    if(got.some(g=>Math.abs(b.fx-g.fx)<(b.tw+g.tw)*.25&&Math.abs(b.fy-g.fy)<(b.th+g.th)*.3))continue;
+    got.push({...b,i:li,part:true});
+  }
   return got.sort((a,b)=>a.i-b.i);
+}
+// ラベルの右側（数字を除いた st・nd・rd・th）だけの型
+const lblPartCache={};
+function lblPart(key){
+  if(lblPartCache[key])return lblPartCache[key];
+  const T=lblTpls()[key],cut=Math.round(T.w*.38),ix=[],iy=[],tm=[],tc=[];
+  T.ix.forEach((x,i)=>{if(x>=cut){ix.push(x-cut);iy.push(T.iy[i]);tm.push(T.tm[i]);tc.push(T.tc[i]);}});
+  const n=tm.length,cen=a=>{const mu=a.reduce((s,v)=>s+v,0)/n;return Float64Array.from(a,v=>v-mu);},TM=cen(tm),TC=cen(tc);
+  return lblPartCache[key]={w:T.w-cut,h:T.h,n,ix,iy,tm:TM,tc:TC,ttm:TM.reduce((s,v)=>s+v*v,0),ttc:TC.reduce((s,v)=>s+v*v,0),offW:-1,off:null,cut,fw:T.w};
+}
+function lblPartSearch(F1,F2,nm){
+  const T1=lblPart(nm+'@'+LBL.S1),T2=lblPart(nm+'@'+LBL.S2),W1=F1.W,H1=F1.H,ow=W1-T1.w+1,oh=H1-T1.h+1,cands=[];if(ow<3||oh<3)return cands;
+  const r=new Float64Array(ow*oh);
+  for(let y=0;y<oh;y++)for(let x=0;x<ow;x++)r[y*ow+x]=lblScore(F1,T1,x,y,false);
+  for(let y=0;y<oh;y++)for(let x=0;x<ow;x++){const v=r[y*ow+x];if(!(v>LBL.CTHR))continue;let pk=true;
+    for(let dy=-1;dy<=1&&pk;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const yy=y+dy,xx=x+dx;if(yy<0||xx<0||yy>=oh||xx>=ow)continue;if(r[yy*ow+xx]>v){pk=false;break;}}
+    if(!pk)continue;
+    const bx=rndEven((2*x+T1.w)-T2.w/2),by=rndEven((2*y+T1.h)-T2.h/2);let best=-2,bdx=0,bdy=0;
+    for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const s=lblScore(F2,T2,bx+dx,by+dy,true);if(s>best){best=s;bdx=dx;bdy=dy;}}
+    cands.push({s:best,fx:(bx+bdx-T2.cut+T2.fw/2)/LBL.S2,fy:(by+bdy+T2.h/2)/LBL.S2-LBL.PAD,tw:T2.fw/LBL.S2,th:T2.h/LBL.S2});}
+  return cands.sort((a,b)=>b.s-a.s);
 }
 // 手番：HPパネルの顔 4 つのうち、1 つだけ上に飛び出している顔（助っ人の金枠の角は避けて測る）
 function findTurn(im,p){
@@ -664,7 +695,9 @@ function applyCharDetect(im,quiet){
   for(const q of labs){const c=chars[q.i];if(!c)continue;c.x=clamp(q.fx+LBL.DX,BR,1-BR);c.y=clamp(q.fy/ky+LBL.DY,BR,A-BR);}
   if(turn>=0)shooter=turn;
   const found=labs.map(q=>nm[q.i]),miss=nm.filter(n=>!found.includes(n));
+  const part=labs.filter(q=>q.part).map(q=>nm[q.i]);
   let t=found.length?`${found.join('・')} の位置を読み取りました（${found.length}/4）。`:'';
+  if(part.length)t+=`${part.join('・')} は文字の一部が隠れていたので、見えている「${part.map(n=>n.slice(1)).join('・')}」の部分から読みました。`;
   if(miss.length&&found.length)t+=`${miss.join('・')} は見つからなかったので前の位置のままです（ドラッグで直せます）。`;
   if(!found.length)t+='キャラの文字は見つからなかったので位置はそのままです。';
   t+=turn>=0?`手番は ${nm[turn]}（HPパネルで飛び出している顔）にしました。`:'手番は読み取れなかったので、「撃つキャラ」で選んでください。';
@@ -816,18 +849,26 @@ function gzTpl(){
   const mu=t.reduce((a,v)=>a+v,0)/t.length;for(let i=0;i<t.length;i++)t[i]-=mu;
   gzCache={w,h,t,tt:t.reduce((a,v)=>a+v*v,0)};return gzCache;
 }
+// ゲージの型の c0〜c1 列だけで照合して、thr 以上の山を返す（中心はゲージ全体の中心に直す）
+function gzMatch(F,c0,c1,thr){
+  const G=gzTpl(),w=c1-c0,h=G.h,n=w*h,t=new Float64Array(n);
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++)t[j*w+i]=G.t[j*G.w+c0+i];
+  const mu=t.reduce((a,v)=>a+v,0)/n;for(let i=0;i<n;i++)t[i]-=mu;const tt=t.reduce((a,v)=>a+v*v,0);
+  const W=F.W,H=F.H,ow=W-w+1,oh=H-h+1,r=new Float64Array(Math.max(0,ow*oh)),cands=[];
+  for(let y=0;y<oh;y++)for(let x=0;x<ow;x++){let s=0,ss=0,st=0;
+    for(let j=0;j<h;j++){const o=(y+j)*W+x,q=j*w;for(let i=0;i<w;i++){const a=F.m[o+i];s+=a;ss+=a*a;st+=a*t[q+i];}}
+    const v=ss-s*s/n;r[y*ow+x]=v<n*16?0:st/Math.sqrt(tt*v);}
+  for(let y=0;y<oh;y++)for(let x=0;x<ow;x++){const v=r[y*ow+x];if(v<thr)continue;let pk=true;
+    for(let dy=-3;dy<=3&&pk;dy++)for(let dx=-6;dx<=6;dx++){if(!dx&&!dy)continue;const yy=y+dy,xx=x+dx;if(yy<0||xx<0||yy>=oh||xx>=ow)continue;if(r[yy*ow+xx]>v){pk=false;break;}}
+    if(!pk)continue;const fx=(x-c0+(G.w-1)/2)/LBL.S2,fy=(y+(h-1)/2)/LBL.S2-LBL.PAD;if(fy<.06)continue;cands.push({s:v,fx,fy});}
+  return cands.sort((a,b)=>b.s-a.s);
+}
+/* ゲージ全体で一致度 0.6 以上を敵とする。ターン数の赤い数字がゲージの右半分に重なることが多いので、
+   ゲージの左半分だけでも 0.7 以上なら敵とする（実機スクショ 66 枚で 9 体増え、間違いはなかった。右半分だけは間違いが出たので使わない） */
 function findEnemies(im,L,T,Wp,B){
   const FF=fields(im,L,T,Wp,B);if(!FF)return [];
-  const F=FF.F2,G=gzTpl(),W=F.W,H=F.H,n=G.w*G.h,ow=W-G.w+1,oh=H-G.h+1,r=new Float64Array(Math.max(0,ow*oh));
-  for(let y=0;y<oh;y++)for(let x=0;x<ow;x++){let s=0,ss=0,st=0;
-    for(let j=0;j<G.h;j++){const o=(y+j)*W+x,q=j*G.w;for(let i=0;i<G.w;i++){const a=F.m[o+i];s+=a;ss+=a*a;st+=a*G.t[q+i];}}
-    const v=ss-s*s/n;r[y*ow+x]=v<n*16?0:st/Math.sqrt(G.tt*v);}
-  const cands=[];
-  for(let y=0;y<oh;y++)for(let x=0;x<ow;x++){const v=r[y*ow+x];if(v<.6)continue;let pk=true;
-    for(let dy=-3;dy<=3&&pk;dy++)for(let dx=-6;dx<=6;dx++){if(!dx&&!dy)continue;const yy=y+dy,xx=x+dx;if(yy<0||xx<0||yy>=oh||xx>=ow)continue;if(r[yy*ow+xx]>v){pk=false;break;}}
-    if(!pk)continue;const fx=(x+(G.w-1)/2)/LBL.S2,fy=(y+(G.h-1)/2)/LBL.S2-LBL.PAD;if(fy<.06)continue;cands.push({s:v,fx,fy});}
-  cands.sort((a,b)=>b.s-a.s);const got=[];
-  for(const q of cands){if(got.some(g=>Math.abs(g.fx-q.fx)<.08&&Math.abs(g.fy-q.fy)<.05))continue;got.push(q);if(got.length>=12)break;}
+  const F=FF.F2,G=gzTpl(),got=[];
+  for(const q of [...gzMatch(F,0,G.w,.6),...gzMatch(F,0,14,.7)]){if(got.some(g=>Math.abs(g.fx-q.fx)<.08&&Math.abs(g.fy-q.fy)<.05))continue;got.push(q);if(got.length>=12)break;}
   return got;
 }
 function applyEnemyDetect(im,auto){
